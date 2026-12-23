@@ -1,0 +1,126 @@
+# Halvard
+
+A landing page for Halvard, a concept perfume house for men. A 3D glass bottle drains from 6 pm to 1 am as you scroll, and each hour introduces the notes you would smell at that point in the evening.
+
+![The Halvard home page, with a glass perfume bottle in front of the word HALVARD](docs/screenshot.png)
+
+> **Demo site.** Prices are placeholders, and the order form validates its input but sends nothing.
+
+## Features
+
+- **Scroll-driven 3D story.** A glass bottle with real refraction, a level liquid surface that sloshes as you scroll, a knurled steel cap, and ingredients that drift in and out for each hour.
+- **Perfume list.** Three perfumes in an accordion, each with its notes at 6 pm, 9 pm and 1 am.
+- **Find your hour.** Drag a slider to a time of night and the page recommends a perfume, over a chart of how each one rises and fades.
+- **Sample order form.** Tap a vial to fill it. The total and every "Add a sample" button on the page stay in sync.
+- **Works without 3D.** If WebGL is unavailable, the page shows a drawn bottle with the same text and the same scroll story.
+- **Accessible.** Skip link, keyboard-operable controls, visible focus, live regions for results, and support for `prefers-reduced-motion`.
+- **Responsive.** Separate bottle placement and type sizes for small screens.
+
+## Tech stack
+
+| Part | Choice |
+| --- | --- |
+| Markup and styles | HTML and plain CSS, no framework |
+| Scripts | Vanilla JavaScript |
+| 3D | [Three.js](https://threejs.org/) r170, bundled in `vendor/` |
+| Fonts | Marcellus and Instrument Sans, self-hosted in `fonts/` |
+| Build step | None |
+
+The site has no dependencies to install and makes no requests to other servers.
+
+## Getting started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/hassankhalid10/halvard-website.git
+cd halvard-website
+```
+
+Then double-click `index.html` to open it in your browser. Everything works this way, including the 3D bottle.
+
+To run it on localhost instead, use any one of these.
+
+**Python**
+
+```bash
+python -m http.server 8000
+```
+
+Open <http://localhost:8000>. On macOS or Linux the command may be `python3`.
+
+**Node.js**
+
+```bash
+npx serve
+```
+
+Open the address it prints.
+
+**VS Code**
+
+Install the Live Server extension, right-click `index.html` and choose **Open with Live Server**.
+
+## Project structure
+
+```text
+halvard-website/
+├── index.html              Page markup
+├── css/
+│   ├── base.css            Colours, fonts, buttons and resets
+│   ├── story.css           Scrolling story at the top of the page
+│   ├── perfumes.css        Perfume accordion
+│   ├── finder.css          "Find your hour" slider and chart
+│   ├── samples.css         Sample order form
+│   └── footer.css          Footer
+├── js/
+│   ├── shop.js             Perfume data, accordion, slider and order form
+│   ├── story.js            Scroll story and the fallback without 3D
+│   └── scene/              3D scene, loaded by story.js in this order after Three.js
+│       ├── view.js             Shared camera constants
+│       ├── studio.js           Lighting and environment map
+│       ├── backdrop.js         Giant words and the transition between hours
+│       ├── bottle-geometry.js  Shapes of the glass and the liquid
+│       ├── bottle.js           Glass, liquid, label and cap
+│       ├── ingredients.js      Orange peel, peppercorns, leaves and resin
+│       └── index.js            Renderer, camera, sizing and render loop
+├── fonts/                  Self-hosted fonts and their licences
+├── vendor/                 Three.js and its licence
+└── docs/                   Screenshot used in this README
+```
+
+## Customisation
+
+| To change | Edit |
+| --- | --- |
+| Perfume names, notes, descriptions and colours | `PERFUMES` in [js/shop.js](js/shop.js) |
+| Bottle price, sample price and currency | `BOTTLE_PRICE`, `SAMPLE_PRICE` and `CURRENCY` in [js/shop.js](js/shop.js) |
+| Which perfume is recommended for which hour | `perfumeForHour` in [js/shop.js](js/shop.js) |
+| Colours, liquid level and title of each hour in the story | `ROOMS` in [js/story.js](js/story.js) |
+| Story text | The `.panel` elements in [index.html](index.html) |
+| Page colours and fonts | `:root` in [css/base.css](css/base.css) |
+| Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js) |
+
+## Deployment
+
+The site is static, so any static host works: upload the folder as it is.
+
+To publish with GitHub Pages, open the repository's **Settings → Pages**, choose **Deploy from a branch**, and select `main` and `/ (root)`.
+
+## Before going live
+
+- Replace the placeholder prices.
+- Connect the order form to a shop or email service. The place to do it is `submitOrder` in [js/shop.js](js/shop.js).
+- Remove the "Demo shop" note in [index.html](index.html).
+
+## Browser support
+
+Current versions of Chrome, Edge, Firefox and Safari. Browsers without WebGL 2 get the drawn bottle.
+
+## Credits
+
+- [Three.js](https://threejs.org/), MIT licence: [vendor/three-LICENSE.txt](vendor/three-LICENSE.txt)
+- Marcellus, SIL Open Font License 1.1: [fonts/marcellus-LICENSE.txt](fonts/marcellus-LICENSE.txt)
+- Instrument Sans, SIL Open Font License 1.1: [fonts/instrument-sans-LICENSE.txt](fonts/instrument-sans-LICENSE.txt)
+
+Halvard is a fictional brand created for this project.
