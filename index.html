@@ -231,7 +231,7 @@ function rooms(p,flat){const i=Math.min(2,Math.floor(p)),m=ss(.22,.78,p-i);
 function flatMode(){const f=()=>{read();rooms(target,true)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
 
 async function start(){
- const T=await import('./vendor/three.module.min.js');
+ const T=await new Promise((ok,no)=>{const e=document.createElement('script');e.src='vendor/three.js';e.onload=()=>ok(window.THREE);e.onerror=()=>no(new Error('vendor/three.js did not load'));document.head.append(e)});
  await Promise.race([Promise.all([document.fonts.load('200px "Marcellus"'),document.fonts.load('500 40px "Instrument Sans"')]),new Promise(r=>setTimeout(r,2500))]);
  const canvas=document.getElementById('gl');
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
