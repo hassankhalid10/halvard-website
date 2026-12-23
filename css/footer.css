@@ -1,0 +1,26 @@
+footer {
+  background: var(--black);
+  color: var(--bone);
+  padding: clamp(40px, 6vw, 90px) var(--pad) 28px;
+  overflow: hidden;
+}
+footer .end {
+  white-space: nowrap;
+  font: 400 calc((100vw - 2 * var(--pad)) * 0.23)/1 var(--big);
+}
+footer div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  justify-content: space-between;
+  margin-top: clamp(36px, 5vw, 70px);
+}
+footer a {
+  display: inline-block;
+  padding: 8px 0;
+  margin-right: 22px;
+}
+footer .links {
+  display: flex;
+  flex-wrap: wrap;
+}

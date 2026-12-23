@@ -1,0 +1,101 @@
+/* Graphite, vetiver, cognac leather and black, with brushed brass used only for what you can touch. Flared capitals come from engraved metal. */
+:root {
+  color-scheme: dark;
+  --line: #6d7272;
+  --coal: #15181a;
+  --green: #17352c;
+  --tan: #6e3318;
+  --black: #09090a;
+  --bone: #e4ddd0;
+  --steel: #aeb4b3;
+  --brass: #c6a15b;
+  --big: "Marcellus", "Optima", "Palatino Linotype", Georgia, serif;
+  --text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --pad: clamp(20px, 4vw, 64px);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--coal);
+  color: var(--bone);
+  font: 17px/1.55 var(--text);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--big);
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--brass);
+  color: #14110a;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.btn:hover {
+  background: var(--bone);
+  color: #14110a;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  z-index: 9;
+  background: var(--bone);
+  color: #000;
+  padding: 12px;
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
