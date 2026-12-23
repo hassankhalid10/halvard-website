@@ -1,8 +1,9 @@
-HALVARD WEBSITE - HOW TO RUN IT ON LOCALHOST
+HALVARD WEBSITE - HOW TO RUN IT
 
-Unzip the folder first. Don't just double-click index.html: browsers block the
-3D bottle on files opened that way, so you would see a flat drawn bottle.
-Use any ONE of these instead.
+EASIEST: unzip the folder, then double-click index.html.
+Keep the "fonts" and "vendor" folders beside it. No server or internet needed.
+
+If you want a localhost address instead, use any ONE of these.
 
 1) VS Code
    Open the halvard-website folder, install the "Live Server" extension,
