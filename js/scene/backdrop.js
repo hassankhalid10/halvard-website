@@ -1,0 +1,149 @@
+/* The backdrop: one giant word per room, and the wavy line that drains one room into the next. */
+(() => {
+  const { CAMERA_DISTANCE, halfHeightAt } = HalvardScene;
+  const { clamp } = THREE.MathUtils;
+
+  const DEPTH = -4;
+  const WORD_FONT = '"Marcellus",Optima,Georgia,serif';
+
+  const vertexShader = /* glsl */ `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  }
+`;
+
+  const fragmentShader = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D wordFrom, wordTo;
+  uniform vec3 backgroundFrom, backgroundTo, inkFrom, inkTo;
+  uniform vec3 shadow; // x, y, radius
+  uniform float progress, time, aspect;
+
+  void main() {
+    // The boundary between the rooms falls as progress goes from 0 to 1.
+    float line = 1.09 - 1.18 * progress
+      + .022 * sin(vUv.x * aspect * 5. + time * 1.1)
+      + .012 * sin(vUv.x * aspect * 11. - time * 1.7);
+    float above = smoothstep(-.0012, .0012, vUv.y - line);
+
+    vec3 from = mix(backgroundFrom, inkFrom, texture2D(wordFrom, vUv).r);
+    vec3 to = mix(backgroundTo, inkTo, texture2D(wordTo, vUv).r);
+    vec3 color = mix(from, to, above);
+
+    // A darker edge just below the line gives it some thickness.
+    float edge = smoothstep(.02, .0, abs(vUv.y - line + .012))
+      * (1. - above) * step(.001, progress) * step(progress, .999);
+    color = mix(color, color * .72, edge * .5);
+
+    // Soft shadow behind the bottle.
+    vec2 offset = (vUv - shadow.xy) * vec2(aspect, 1.) / shadow.z;
+    color *= 1. - .3 * smoothstep(1.35, .35, length(offset));
+
+    gl_FragColor = vec4(color, 1.);
+    #include <colorspace_fragment>
+  }
+`;
+
+  function createWordTexture() {
+    const texture = new THREE.CanvasTexture(document.createElement('canvas'));
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    return texture;
+  }
+
+  /** Draws a word in white on black, so the shader can use it as a mask. */
+  function drawWord(texture, word, isTitle, { width, height, small }, pixelRatio) {
+    const canvas = texture.image;
+    texture.dispose(); // the canvas size may have changed
+    canvas.width = width * pixelRatio;
+    canvas.height = height * pixelRatio;
+
+    const context = canvas.getContext('2d');
+    context.scale(pixelRatio, pixelRatio);
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, width, height);
+
+    const setFontSize = (size) => {
+      context.font = `400 ${size}px ${WORD_FONT}`;
+    };
+    const sizeToFit = (targetWidth) => {
+      setFontSize(100);
+      return (100 * targetWidth) / context.measureText(word).width;
+    };
+
+    const padding = clamp(width * 0.04, 20, 64);
+    let size;
+    let baseline;
+    if (isTitle) {
+      size = sizeToFit(width - padding * (small ? 1.6 : 2));
+      baseline = small ? height * 0.12 + size * 0.75 : height * 0.44 + size * 0.3;
+    } else {
+      size = Math.min(sizeToFit(width - padding * 1.2), height * (small ? 0.42 : 0.74));
+      baseline = small
+        ? height * 0.13 + size * 0.72
+        : Math.max(height * 0.36 + size * 0.34, 88 + size * 0.7);
+    }
+
+    setFontSize(size);
+    context.fillStyle = '#fff';
+    context.textAlign = 'center';
+    context.textBaseline = 'alphabetic';
+    context.fillText(word, width / 2, baseline);
+    texture.needsUpdate = true;
+  }
+
+  function createBackdrop(rooms) {
+    const textures = rooms.map(createWordTexture);
+    const uniforms = {
+      wordFrom: { value: null },
+      wordTo: { value: null },
+      backgroundFrom: { value: new THREE.Color() },
+      backgroundTo: { value: new THREE.Color() },
+      inkFrom: { value: new THREE.Color() },
+      inkTo: { value: new THREE.Color() },
+      shadow: { value: new THREE.Vector3() },
+      progress: { value: 0 },
+      time: { value: 0 },
+      aspect: { value: 1 },
+    };
+
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthWrite: false }),
+    );
+    mesh.position.z = DEPTH;
+    mesh.renderOrder = -10;
+
+    return {
+      mesh,
+
+      /** Fills the view and redraws the words at the new size. */
+      resize(view, pixelRatio) {
+        const aspect = view.width / view.height;
+        const height = 2 * halfHeightAt(CAMERA_DISTANCE - DEPTH);
+        mesh.scale.set(height * aspect, height, 1);
+        uniforms.aspect.value = aspect;
+        rooms.forEach((room, index) => {
+          drawWord(textures[index], room.title, index === 0, view, pixelRatio);
+        });
+      },
+
+      update({ from, to, progress }, time, shadow) {
+        uniforms.wordFrom.value = textures[from];
+        uniforms.wordTo.value = textures[to];
+        uniforms.backgroundFrom.value.set(rooms[from].background);
+        uniforms.backgroundTo.value.set(rooms[to].background);
+        uniforms.inkFrom.value.set(rooms[from].word);
+        uniforms.inkTo.value.set(rooms[to].word);
+        uniforms.shadow.value.set(shadow.x, shadow.y, shadow.radius);
+        uniforms.progress.value = progress;
+        uniforms.time.value = time;
+      },
+    };
+  }
+
+  Object.assign(HalvardScene, { createBackdrop });
+})();

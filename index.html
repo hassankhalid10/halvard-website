@@ -1,378 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halvard perfumes for men</title>
-<meta name="description" content="Website for Halvard, a luxury perfume house for men. A heavy 3D glass bottle with a knurled steel cap drains from 6 pm to 1 am as you scroll, through graphite, vetiver green, cognac leather and black. Visitors pick an hour to find their perfume, then choose samples in an order form. Dark menswear fragrance landing page, cologne shop.">
-<link rel="stylesheet" href="fonts/fonts.css">
-<style>
-/* Graphite, vetiver, cognac leather and black, with brushed brass used only for what you can touch. Flared capitals come from engraved metal. */
-:root{color-scheme:dark;--line:#6d7272;--coal:#15181a;--green:#17352c;--tan:#6e3318;--black:#09090a;--bone:#e4ddd0;--steel:#aeb4b3;--brass:#c6a15b;
---big:"Marcellus","Optima","Palatino Linotype",Georgia,serif;--text:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--pad:clamp(20px,4vw,64px)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--coal);color:var(--bone);font:17px/1.55 var(--text);overflow-x:clip}
-h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1;text-wrap:balance}
-a{color:inherit}button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid currentColor;outline-offset:4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border:0;border-radius:2px;background:var(--brass);color:#14110a;font-weight:600;text-decoration:none;cursor:pointer;transition:background .18s,color .18s}
-.btn:hover{background:var(--bone);color:#14110a}
-.skip{position:absolute;left:-999px;z-index:9;background:var(--bone);color:#000;padding:12px}.skip:focus{left:8px;top:8px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Halvard perfumes for men</title>
+  <meta name="description" content="Website for Halvard, a luxury perfume house for men. A heavy 3D glass bottle with a knurled steel cap drains from 6 pm to 1 am as you scroll, through graphite, vetiver green, cognac leather and black. Visitors pick an hour to find their perfume, then choose samples in an order form. Dark menswear fragrance landing page, cologne shop.">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/story.css">
+  <link rel="stylesheet" href="css/perfumes.css">
+  <link rel="stylesheet" href="css/finder.css">
+  <link rel="stylesheet" href="css/samples.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <script src="js/shop.js" defer></script>
+  <script src="js/story.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#perfumes">Skip to the perfumes</a>
+  <a class="skip" href="#perfumes">Skip to the perfumes</a>
 
-<style>
-#story{position:relative;height:460vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--coal)}
-#gl{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-.on #gl{opacity:1}
-nav{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:flex-end;gap:clamp(18px,3vw,40px);align-items:center;padding:22px var(--pad)}
-nav a{font-weight:500;text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.word{position:absolute;inset:0;font-size:19.5vw;color:#cfc6b6}
-.word span{position:absolute;left:0;right:0;top:30%;text-align:center;line-height:1}
-.on .word{opacity:0}
-.flat{position:absolute;left:50%;top:50%;height:64vh;transform:translate(-50%,-54%)}
-.on .flat{display:none}
-.panel{position:absolute;z-index:2;bottom:clamp(28px,6vh,64px);left:var(--pad);width:min(390px,calc(100% - 2*var(--pad)))}
-.panel.r{left:auto;right:var(--pad)}
-.panel h2{font-size:clamp(30px,2.9vw,42px);margin-bottom:12px}
-.panel p{font-size:18px;line-height:1.45}
-.panel .btn{margin-top:20px}
-.late{opacity:0;visibility:hidden}
-@media(max-width:900px){
- nav{justify-content:space-between;padding-block:12px}
- .word span{top:11%}
- .flat{height:46vh;top:42%}
- .panel p{font-size:17px}
-}
-@media(max-height:560px){.panel h2{font-size:26px}.panel p{font-size:16px;line-height:1.35}.panel .btn{margin-top:10px;min-height:44px}}
-</style>
-<header id="story">
- <div class="stage" id="stage">
-  <h1 class="word" aria-label="Halvard, perfumes for men"><span aria-hidden="true">HALVARD</span></h1>
-  <svg class="flat" viewBox="0 0 220 340" aria-hidden="true"><rect x="68" y="8" width="84" height="74" rx="4" fill="#8b9192"/><rect x="68" y="82" width="84" height="8" fill="#c6a15b"/><rect x="10" y="92" width="200" height="240" rx="22" fill="#fff" fill-opacity=".14" stroke="#aeb4b3" stroke-width="2"/><path d="M28 180h164v114a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14z" fill="#b9762b"/></svg>
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <nav id="nav" aria-label="Main"><a href="#perfumes">Perfumes</a><a href="#yours">Find your hour</a><a href="#samples">Samples</a></nav>
-  <div class="panel"><p>Perfume for men, built to last the whole evening. Follow one bottle from six o’clock to one in the morning.</p><a class="btn" href="#samples">Choose your samples</a></div>
-  <div class="panel late"><h2>A clean entrance</h2><p>Bergamot and black pepper arrive first, sharp as a pressed collar. They’re the lightest notes, so they’re gone within the hour.</p></div>
-  <div class="panel r late"><h2>The part people remember</h2><p>Leather and tobacco leaf come up as your skin warms. This is what the rest of the table notices.</p></div>
-  <div class="panel late"><h2>What stays on the coat</h2><p>Oud and amber resin barely move. They sit close to the skin, and they’re still there in the morning.</p></div>
- </div>
-</header>
+  <!-- Scrolling story: the canvas replaces the drawn bottle when WebGL is available -->
+  <header id="story">
+    <div class="stage" id="stage">
+      <h1 class="word" aria-label="Halvard, perfumes for men"><span aria-hidden="true">HALVARD</span></h1>
+      <svg class="flat" viewBox="0 0 220 340" aria-hidden="true">
+        <rect x="68" y="8" width="84" height="74" rx="4" fill="#8b9192"/>
+        <rect x="68" y="82" width="84" height="8" fill="#c6a15b"/>
+        <rect x="10" y="92" width="200" height="240" rx="22" fill="#fff" fill-opacity=".14" stroke="#aeb4b3" stroke-width="2"/>
+        <path d="M28 180h164v114a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14z" fill="#b9762b"/>
+      </svg>
+      <canvas id="gl" aria-hidden="true"></canvas>
 
-<main>
-<style>
-#perfumes{background:var(--black)}
-.row{background:var(--bg);color:var(--fg)}
-.row h2{font-size:clamp(40px,8.6vw,150px);line-height:1}
-.row button.name{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;width:100%;padding:clamp(20px,2.6vw,42px) var(--pad)}
-.row button.name:focus-visible{outline:3px solid var(--fg);outline-offset:-8px}
-.row .hr{font:500 clamp(17px,1.5vw,22px)/1.2 var(--text);letter-spacing:0;white-space:nowrap}
-.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1),visibility .5s}
-.open .fold{grid-template-rows:1fr;visibility:visible}
-.fold>div{overflow:hidden}
-.in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px clamp(32px,8vw,140px);padding:6px var(--pad) clamp(36px,5vw,76px)}
-.in>p{font-size:clamp(20px,1.8vw,26px);line-height:1.35}
-.in dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr)}
-.in dt,.in dd{margin:0;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--fg) 45%,transparent)}
-.in dt{font-weight:600}
-.buy{grid-column:2;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
-.row .btn{background:var(--fg);color:var(--bg)}.row .btn:hover{background:var(--fg);color:var(--bg);text-decoration:underline;text-underline-offset:5px}
-@media(max-width:760px){.in{grid-template-columns:minmax(0,1fr)}.buy{grid-column:1}.row button.name{flex-direction:column-reverse;align-items:flex-start;gap:12px}}
-</style>
-<section id="perfumes" aria-label="The perfumes"></section>
+      <nav id="nav" aria-label="Main">
+        <a href="#perfumes">Perfumes</a>
+        <a href="#yours">Find your hour</a>
+        <a href="#samples">Samples</a>
+      </nav>
 
-<style>
-#yours{position:relative;background:var(--steel);color:#121415;padding-top:clamp(56px,8vw,120px);overflow:hidden}
-.ask{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:28px clamp(32px,7vw,120px);padding-inline:var(--pad);align-items:end}
-.ask h2{font-size:clamp(38px,5.6vw,92px);line-height:1.02}
-.ans{min-height:236px}
-.ans h3{font-size:clamp(32px,3.2vw,48px);margin:2px 0 10px}
-.ans .btn{margin-top:18px;background:#121415;color:var(--bone)}.ans .btn:hover{background:var(--tan);color:#fff}
-.plot{position:relative;margin-top:24px;height:clamp(260px,38vw,520px)}
-.plot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.plot svg text{font:600 17px var(--text)}
-.dial{position:absolute;inset:auto 0 0;padding:0 var(--pad) 18px}
-.dial output{position:absolute;bottom:92px;transform:translateX(-50%);font:400 clamp(26px,2.6vw,38px)/1 var(--big);background:var(--brass);color:#14110a;padding:9px 14px 11px;white-space:nowrap;pointer-events:none}
-.dial label{display:block;font-weight:600;color:var(--bone)}
-input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(var(--bone),var(--bone)) center/100% 3px no-repeat;cursor:grab}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--brass);border:3px solid var(--black)}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--brass);border:3px solid var(--black)}
-input[type=range]:focus-visible{outline-color:var(--bone)}
-@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr)}.ans{min-height:250px}.plot{height:330px}}
-</style>
-<section id="yours">
- <div class="ask">
-  <h2>What time do you want to be noticed?</h2>
-  <div class="ans" aria-live="polite"><p id="aWhen"></p><h3 id="aName"></h3><p id="aWhy"></p><button class="btn" type="button" id="aAdd"></button></div>
- </div>
- <div class="plot">
-  <svg id="curves" role="img" aria-label="Illustration of how citrus, leather and oud rise and fade between 6 pm and 2 am"></svg>
-  <div class="dial"><output id="hourOut" for="hour"></output><label for="hour">Drag to an hour</label><input id="hour" type="range" min="18" max="26" step="0.5" value="21"></div>
- </div>
-</section>
+      <div class="panel">
+        <p>Perfume for men, built to last the whole evening. Follow one bottle from six o’clock to one in the morning.</p>
+        <a class="btn" href="#samples">Choose your samples</a>
+      </div>
+      <div class="panel late">
+        <h2>A clean entrance</h2>
+        <p>Bergamot and black pepper arrive first, sharp as a pressed collar. They’re the lightest notes, so they’re gone within the hour.</p>
+      </div>
+      <div class="panel r late">
+        <h2>The part people remember</h2>
+        <p>Leather and tobacco leaf come up as your skin warms. This is what the rest of the table notices.</p>
+      </div>
+      <div class="panel late">
+        <h2>What stays on the coat</h2>
+        <p>Oud and amber resin barely move. They sit close to the skin, and they’re still there in the morning.</p>
+      </div>
+    </div>
+  </header>
 
-<style>
-#samples{background:var(--coal);padding:clamp(56px,8vw,120px) var(--pad)}
-.wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px clamp(36px,7vw,120px);max-width:1500px;margin:auto}
-#samples h2{font-size:clamp(40px,4.6vw,76px);margin-bottom:22px}
-.wear{list-style:none;margin-top:30px}.wear li{padding:14px 0;border-top:1px solid var(--line)}.wear b{display:block}
-fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:14px}
-.vials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,28px)}
-.vial{position:relative;cursor:pointer;display:block;text-align:center}
-.vial input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.vial svg{display:block;width:100%;height:clamp(220px,28vw,380px);overflow:visible}
-.vial .liq{transform:translateY(178px);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.vial input:checked~svg .liq{transform:none}
-.vial input:focus-visible~svg{outline:3px solid var(--line);outline-offset:6px}
-.vial strong{display:block;font:400 clamp(20px,2.1vw,32px)/1.05 var(--big);margin-top:14px}
-.vial small{font-size:15px}.vial .y{display:none}.vial input:checked~small .y{display:inline}.vial input:checked~small .n{display:none}
-.send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:end;margin-top:36px;border-top:3px solid var(--line);padding-top:22px}
-.send p{grid-column:1/-1}.send label{font-weight:600}
-.send input{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:2px solid var(--line);border-radius:2px;background:#0c0e0f}
-#msg{min-height:1.6em;font-weight:600}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.send{grid-template-columns:minmax(0,1fr)}}
-footer{background:var(--black);color:var(--bone);padding:clamp(40px,6vw,90px) var(--pad) 28px;overflow:hidden}
-footer .end{white-space:nowrap;font:400 calc((100vw - 2*var(--pad))*.23)/1 var(--big)}
-footer div{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;margin-top:clamp(36px,5vw,70px)}
-footer a{display:inline-block;padding:8px 0;margin-right:22px}
-</style>
-<section id="samples">
- <div class="wrap">
-  <div>
-   <h2>Wear it before you decide</h2>
-   <p>A paper strip only tells you about the first ten minutes. Take a 2 ml vial and give it a whole evening.</p>
-   <ul class="wear"><li><b>At six</b>Spray once on one wrist. Don’t rub it.</li><li><b>At nine</b>Smell it again, and see if anyone else mentions it.</li><li><b>At one</b>If you still like it now, that’s your perfume.</li></ul>
-  </div>
-  <form id="order" novalidate>
-   <fieldset><legend>Tap a vial to fill it</legend><div class="vials" id="vials"></div></fieldset>
-   <div class="send">
-    <p id="sum"></p>
-    <label for="email">Your email<input id="email" type="email" autocomplete="email"></label>
-    <button class="btn" id="go">Order samples</button>
-    <p id="msg" role="status"></p>
-    <p>Demo shop: prices are placeholders and no order is sent.</p>
-   </div>
-  </form>
- </div>
-</section>
-</main>
-<footer id="end"><p class="end">HALVARD</p><div><span><a href="#story">Back to six o’clock</a><a href="#perfumes">Perfumes</a><a href="#yours">Find your hour</a><a href="#samples">Samples</a></span><p>Halvard is a concept perfume house.</p></div></footer>
+  <main>
+    <!-- Filled in by js/shop.js -->
+    <section id="perfumes" aria-label="The perfumes"></section>
 
-<script>
-{
-const $=i=>document.getElementById(i);
-const P=[
- {id:'vetiver',n:'Cold Iron',hr:'Strongest at 6 pm',bg:'#17352c',fg:'#e4ddd0',liq:'#8f9a3c',d:'For arriving. Juniper and cold mint over dry vetiver root.',t:['Bergamot, juniper, mint','Geranium, black pepper','Vetiver, pale cedar'],why:'It opens cold and precise, then steps back once you’ve shaken hands.'},
- {id:'leather',n:'Saddle & Smoke',hr:'Strongest at 9 pm',bg:'#6e3318',fg:'#f3e4cf',liq:'#c4661f',d:'For staying. Saddle leather, tobacco leaf and a curl of birch smoke.',t:['Bitter orange, cardamom','Leather, tobacco leaf','Birch smoke, tonka bean'],why:'Leather and tobacco peak mid-evening, when people are close enough to notice.'},
- {id:'oud',n:'Black Meridian',hr:'Strongest at 1 am',bg:'#09090a',fg:'#d9c08a',liq:'#a8571a',d:'For leaving last. Oud, incense and black pepper, dark all the way down.',t:['Black pepper, clove','Incense, black tea','Oud, amber resin'],why:'It starts quietly and gets deeper. By midnight it’s the only thing left in the room.'}];
-$('perfumes').innerHTML=P.map((p,i)=>`<article class="row${i?'':' open'}" style="--bg:${p.bg};--fg:${p.fg}"><h2><button class="name" aria-expanded="${!i}" aria-controls="f${i}"><span>${p.n}</span><span class="hr">${p.hr}</span></button></h2><div class="fold" id="f${i}"><div><div class="in"><p>${p.d}</p><dl><dt>6 pm</dt><dd>${p.t[0]}</dd><dt>9 pm</dt><dd>${p.t[1]}</dd><dt>1 am</dt><dd>${p.t[2]}</dd></dl><div class="buy"><button class="btn" type="button" data-add="${p.id}"></button><span>50 ml bottle, Rs 24,500 (placeholder price)</span></div></div></div></div></article>`).join('');
-$('perfumes').addEventListener('click',e=>{const b=e.target.closest('.name');if(!b)return;const r=b.closest('.row'),o=!r.classList.contains('open');
- for(const x of document.querySelectorAll('.row')){const on=x===r&&o;x.classList.toggle('open',on);x.querySelector('.name').setAttribute('aria-expanded',on)}});
-$('vials').innerHTML=P.map(p=>`<label class="vial"><input type="checkbox" id="v-${p.id}"><svg viewBox="0 0 90 260" aria-hidden="true"><defs><clipPath id="c-${p.id}"><path d="M20 66h50v172a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z"/></clipPath></defs><path d="M14 60h62v180a18 18 0 0 1-18 18H32a18 18 0 0 1-18-18z" fill="#fff" fill-opacity=".1" stroke="#aeb4b3" stroke-width="2"/><g clip-path="url(#c-${p.id})"><path class="liq" d="M0 82q22-9 45 0t45 0v190H0z" fill="${p.liq}"/></g><path d="M24 74v150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/><rect x="22" y="4" width="46" height="56" rx="3" fill="#8b9192"/><path d="M30 10v44" stroke="#fff" stroke-width="3" opacity=".45"/></svg><strong>${p.n}</strong><small><span class="n">Add 2 ml</span><span class="y">In your set</span></small></label>`).join('');
-const box=p=>$('v-'+p.id);
-let pick=P[1];
-function sync(){
- const c=P.filter(p=>box(p).checked);
- $('sum').textContent=c.length?`${c.map(p=>p.n).join(', ')}. Rs ${(c.length*900).toLocaleString('en')} for ${c.length} ${c.length>1?'samples':'sample'}.`:'No samples yet. Each 2 ml vial is Rs 900.';
- for(const b of document.querySelectorAll('[data-add]')){const p=P.find(p=>p.id===b.dataset.add);b.textContent=box(p).checked?'Remove sample':'Add a sample'}
- $('aAdd').textContent=box(pick).checked?'Remove sample':'Add a sample';
-}
-const flip=p=>{box(p).checked=!box(p).checked;box(p).dispatchEvent(new Event('change',{bubbles:true}));box(p).dispatchEvent(new Event('input',{bubbles:true}))};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)flip(P.find(p=>p.id===b.dataset.add))});
-$('aAdd').addEventListener('click',()=>flip(pick));
-$('vials').addEventListener('change',()=>{$('msg').textContent='';sync()});
-$('order').addEventListener('submit',e=>{e.preventDefault();const n=P.filter(p=>box(p).checked).length,m=$('email');
- if(!n){$('msg').textContent='Tap at least one vial first.';box(P[0]).focus();return}
- if(!m.value||!m.checkValidity()){$('msg').textContent='Enter an email address like name@example.com.';m.focus();return}
- $('msg').textContent=`Demo complete. In a live shop, your ${n>1?n+' samples':'sample'} would now be ordered.`;m.value=''});
+    <section id="yours">
+      <div class="ask">
+        <h2>What time do you want to be noticed?</h2>
+        <div class="ans" aria-live="polite">
+          <p id="aWhen"></p>
+          <h3 id="aName"></h3>
+          <p id="aWhy"></p>
+          <button class="btn" type="button" id="aAdd"></button>
+        </div>
+      </div>
+      <div class="plot">
+        <svg id="curves" role="img" aria-label="Illustration of how citrus, leather and oud rise and fade between 6 pm and 2 am"></svg>
+        <div class="dial">
+          <output id="hourOut" for="hour"></output>
+          <label for="hour">Drag to an hour</label>
+          <input id="hour" type="range" min="18" max="26" step="0.5" value="21">
+        </div>
+      </div>
+    </section>
 
-/* evaporation curves: an illustration, not lab data */
-const amp=[h=>Math.exp(-(((h-18.2)/1.5)**2)),h=>.92*Math.exp(-(((h-21.2)/1.75)**2)),h=>.8/(1+Math.exp(-(h-23.4)*1.35))];
-const col=['#17352c','#6e3318','#09090a'],names=['Citrus and pepper','Leather and tobacco','Oud and resin'];
-function draw(){const s=$('curves'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const pad=parseFloat(getComputedStyle(document.querySelector('.dial')).paddingLeft)+18,x=h=>pad+(h-18)/8*(W-2*pad),base=H-104,y=v=>base-v*(base-34);
- let o='';for(let k=0;k<3;k++){let d=`M-2 ${H}`;for(let i=0;i<=90;i++){const X=i/90*(W+4)-2,h=18+(X-pad)/(W-2*pad)*8;d+=`L${X.toFixed(1)} ${y(amp[k](h)).toFixed(1)}`}o+=`<path d="${d}L${W+2} ${H}z" fill="${col[k]}"/>`}
- o+=`<rect y="${base-1}" width="${W}" height="${H-base+2}" fill="#09090a"/>`;
- if(W>1000)o+=`<text x="${x(18)}" y="${y(.34)}" fill="#e4ddd0">${names[0]}</text><text x="${x(21.2)}" y="${y(.4)}" fill="#e4ddd0" text-anchor="middle">${names[1]}</text><text x="${x(26)}" y="${y(.4)}" fill="#e4ddd0" text-anchor="end">${names[2]}</text>`;
- else o+=`<text x="${x(18)-14}" y="${y(.3)}" fill="#e4ddd0">Citrus</text><text x="${x(21.2)}" y="${y(.4)}" fill="#e4ddd0" text-anchor="middle">Leather</text><text x="${x(26)}" y="${y(.4)}" fill="#e4ddd0" text-anchor="end">Oud</text>`;
- s.innerHTML=o;const h=+$('hour').value;$('hourOut').style.left=Math.max(62,Math.min(W-62,x(h)))+'px'}
-const clock=h=>{const m=h%1?':30':'',k=Math.floor(h)%24;return k===0?(m?'12:30 am':'Midnight'):(k>12?k-12:k)+m+(k>=12?' pm':' am')};
-function ask(){const h=+$('hour').value;pick=h<19.75?P[0]:h<23.25?P[1]:P[2];const c=clock(h);
- $('hourOut').textContent=c;$('hour').setAttribute('aria-valuetext',c);$('aWhen').textContent=`At ${c==='Midnight'?'midnight':c}, wear`;$('aName').textContent=pick.n;$('aWhy').textContent=pick.why;sync();draw()}
-$('hour').addEventListener('input',ask);
-const sizer=new ResizeObserver(draw);sizer.observe($('curves'));ask();
-}
-</script>
-<script type="module">
-/* The 3D story. The page works without it: a drawn bottle and real text sit underneath. */
-const stage=document.getElementById('stage'),story=document.getElementById('story'),nav=document.getElementById('nav');
-const panels=[...document.querySelectorAll('.panel')];
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
-const S=[ // one room per hour
- {bg:'#15181a',word:'#cfc6b6',liq:'#e79a35',ink:'#f1ebdf',level:.56,glow:.24},
- {bg:'#17352c',word:'#b4bfa9',liq:'#c3b53c',ink:'#f1ebdf',level:.34,glow:.16},
- {bg:'#6e3318',word:'#ecd3b1',liq:'#f08a2a',ink:'#fbf1e2',level:-.1,glow:.2},
- {bg:'#09090a',word:'#a98a50',liq:'#cf7420',ink:'#f1ebdf',level:-.52,glow:.3}];
-let target=0,pos=0;
-const read=()=>{const r=story.getBoundingClientRect();target=clamp(-r.top/(r.height-innerHeight))*3};
-// text for each room; runs even when WebGL doesn't
-let last='';
-function rooms(p,flat){const i=Math.min(2,Math.floor(p)),m=ss(.22,.78,p-i);
- panels.forEach((el,k)=>{const o=k===i?1-ss(.3,.55,m):k===i+1?ss(.8,1,m):0;el.style.opacity=o;el.style.visibility=o>.02?'visible':'hidden'});
- const n=m>.06?i+1:i,key=n+'|'+(m>.5?i+1:i);if(key!==last){last=key;nav.style.color=S[n].ink;const a=m>.5?i+1:i;panels.forEach((el,k)=>el.style.color=S[k].ink);if(flat){stage.style.background=S[a].bg;nav.style.color=S[a].ink;document.querySelector('.word').style.color=S[a].word}}
- return[i,m]}
-function flatMode(){const f=()=>{read();rooms(target,true)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
+    <section id="samples">
+      <div class="wrap">
+        <div>
+          <h2>Wear it before you decide</h2>
+          <p>A paper strip only tells you about the first ten minutes. Take a 2 ml vial and give it a whole evening.</p>
+          <ul class="wear">
+            <li><b>At six</b>Spray once on one wrist. Don’t rub it.</li>
+            <li><b>At nine</b>Smell it again, and see if anyone else mentions it.</li>
+            <li><b>At one</b>If you still like it now, that’s your perfume.</li>
+          </ul>
+        </div>
+        <form id="order" novalidate>
+          <fieldset>
+            <legend>Tap a vial to fill it</legend>
+            <div class="vials" id="vials"></div>
+          </fieldset>
+          <div class="send">
+            <p id="sum"></p>
+            <label for="email">Your email<input id="email" type="email" autocomplete="email"></label>
+            <button class="btn" id="go">Order samples</button>
+            <p id="msg" role="status"></p>
+            <p>Demo shop: prices are placeholders and no order is sent.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
 
-async function start(){
- const T=await new Promise((ok,no)=>{const e=document.createElement('script');e.src='vendor/three.js';e.onload=()=>ok(window.THREE);e.onerror=()=>no(new Error('vendor/three.js did not load'));document.head.append(e)});
- await Promise.race([Promise.all([document.fonts.load('200px "Marcellus"'),document.fonts.load('500 40px "Instrument Sans"')]),new Promise(r=>setTimeout(r,2500))]);
- const canvas=document.getElementById('gl');
- const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
- R.toneMapping=T.NoToneMapping;R.transmissionResolutionScale=.8;
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,40);cam.position.z=9;
- const C=h=>new T.Color(h);
-
- // studio light: two tall softboxes, one overhead, dark walls so glass gets an edge
- {const e=new T.Scene(),bx=(c,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m);return m};
-  const room=bx(C('#4b5052'),0,0,0,20,20,20);room.material.side=T.BackSide;
-  const w=v=>new T.Color(v,v,v);bx(w(9),-7,2,4,.3,9,3);bx(w(5),7,1,2,.3,7,2);bx(w(6),0,8,1,8,.3,4);bx(w(.02),9,0,-5,.3,18,6);bx(w(.02),-9,0,-5,.3,18,6);bx(w(.05),0,-9,0,18,.3,18);
-  const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(e,.02).texture;pm.dispose()}
- const key=new T.DirectionalLight('#fff',2.2);key.position.set(-4,5,6);scene.add(key);
-
- // backdrop: giant words, and the drain line between rooms
- const uni={a:{value:null},b:{value:null},bgA:{value:C(S[0].bg)},bgB:{value:C(S[1].bg)},wA:{value:C(S[0].word)},wB:{value:C(S[1].word)},m:{value:0},t:{value:0},asp:{value:1},bot:{value:new T.Vector3(.5,.5,.3)}};
- const back=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:uni,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 u;uniform sampler2D a,b;uniform vec3 bgA,bgB,wA,wB,bot;uniform float m,t,asp;
-  void main(){float line=1.09-1.18*m+.022*sin(u.x*asp*5.+t*1.1)+.012*sin(u.x*asp*11.-t*1.7);
-  float k=smoothstep(-.0012,.0012,u.y-line);
-  vec3 A=mix(bgA,wA,texture2D(a,u).r),B=mix(bgB,wB,texture2D(b,u).r);vec3 c=mix(A,B,k);
-  float drip=smoothstep(.02,.0,abs(u.y-line+.012))*(1.-k)*step(.001,m)*step(m,.999);c=mix(c,c*.72,drip*.5);
-  vec2 d=(u-bot.xy)*vec2(asp,1.)/bot.z;c*=1.-.3*smoothstep(1.35,.35,length(d));
-  gl_FragColor=vec4(c,1.);
-  #include <colorspace_fragment>
-  }`}));back.position.z=-4;back.renderOrder=-10;scene.add(back);
- const tex=S.map(()=>{const c=document.createElement('canvas'),t=new T.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t});
- function words(W,H,pr){const small=W<=900,pad=clamp(W*.04,20,64);
-  const fit=(g,s,w)=>{g.font='400 100px "Marcellus",Optima,Georgia,serif';return 100*w/g.measureText(s).width};
-  tex.forEach((t,i)=>{const c=t.image;t.dispose();c.width=W*pr;c.height=H*pr;const g=c.getContext('2d');g.scale(pr,pr);g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textBaseline='alphabetic';
-   const font=s=>g.font=`400 ${s}px "Marcellus",Optima,Georgia,serif`;
-   g.textAlign='center';if(i===0){const z=fit(g,'HALVARD',W-pad*(small?1.6:2));font(z);g.fillText('HALVARD',W/2,small?H*.12+z*.75:H*.44+z*.3)}
-   else{const s=['','6 PM','9 PM','1 AM'][i];const z=Math.min(fit(g,s,W-pad*1.2),H*(small?.42:.74));font(z);g.textAlign='center';g.fillText(s,W/2,small?H*.13+z*.72:Math.max(H*.36+z*.34,88+z*.7))}
-   t.needsUpdate=true})}
-
- // the flacon: a heavy square-shouldered slab with a thick base
- const bottle=new T.Group();scene.add(bottle);
- const WO=1,HO=1.2,DO=.44,WI=.83,HI=.99,DI=.27,UP=.07,PW=3.4,Q=7;
- const prof=(r,D)=>D*Math.pow(Math.max(0,1-Math.pow(r,PW)),1/PW),sq=(x,y)=>Math.pow(Math.pow(Math.abs(x),Q)+Math.pow(Math.abs(y),Q),1/Q);
- const slab=(w,h,D,seg)=>{const v=[],ix=[],N=288;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,c=Math.cos(a),n=Math.sin(a),k=1/sq(c,n);for(let j=0;j<=seg;j++){const b=Math.PI*j/seg-Math.PI/2,r=Math.pow(Math.max(0,Math.cos(b)),2/PW),q=Math.sin(b);v.push(w*r*k*c,h*r*k*n,D*Math.sign(q)*Math.pow(Math.abs(q),2/PW))}}
-  for(let i=0;i<N;i++)for(let j=0;j<seg;j++){const a=i*(seg+1)+j,b=a+seg+1;ix.push(a,b,a+1,b,b+1,a+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal,L=N*(seg+1);
-  for(let j=0;j<=seg;j++){const x=n.getX(j)+n.getX(L+j),y=n.getY(j)+n.getY(L+j),z=n.getZ(j)+n.getZ(L+j),l=Math.hypot(x,y,z)||1;n.setXYZ(j,x/l,y/l,z/l);n.setXYZ(L+j,x/l,y/l,z/l)}
-  for(let i=0;i<=N;i++){n.setXYZ(i*(seg+1),0,0,-1);n.setXYZ(i*(seg+1)+seg,0,0,1)}return g};
- const shellG=slab(WO,HO,DO,72);
- const glass=new T.Mesh(shellG,new T.MeshPhysicalMaterial({transmission:1,roughness:0,ior:1.45,thickness:1.1,attenuationColor:C('#fff4f6'),attenuationDistance:6,envMapIntensity:.55,depthWrite:false}));glass.renderOrder=1;bottle.add(glass);
- // liquid with a real, level surface; rebuilt as it drains
- const NA=96,NR=44,lg=new T.BufferGeometry(),lv=new Float32Array((NA+1)*(NR+1)*3);
- {const ix=[];for(let j=0;j<NR;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;ix.push(a,b,a+1,b,b+1,a+1)}lg.setIndex(ix);lg.setAttribute('position',new T.BufferAttribute(lv,3))}
- const tg=new T.BufferGeometry(),tv=new Float32Array((NA+2)*3),tn=new Float32Array((NA+2)*3);
- {const ix=[];for(let i=1;i<=NA;i++)ix.push(0,i+1,i);tg.setIndex(ix);tg.setAttribute('position',new T.BufferAttribute(tv,3));tg.setAttribute('normal',new T.BufferAttribute(tn,3))}
- const half=y=>WI*Math.pow(Math.max(0,1-Math.pow(Math.abs(y/HI),Q)),1/Q);
- function fill(level,tilt){const top=x=>clamp(level*HI+tilt*x,-HI*.97,HI*.97);
-  for(let j=0;j<=NR;j++){const v=.5-.5*Math.cos(Math.PI*j/NR*.999);for(let i=0;i<=NA;i++){const f=-i/NA*Math.PI*2,c0=Math.cos(f),cf=Math.sign(c0)*Math.pow(Math.abs(c0),.55);let y=mix(-HI,top(0),v),x=half(y)*cf;y=mix(-HI,top(x),v);x=half(y)*cf;
-   const z=prof(Math.min(1,sq(x/WI,y/HI)),DI)*Math.sign(Math.sin(f)||1)*(i%(NA/2)?1:0),k=(j*(NA+1)+i)*3;lv[k]=x;lv[k+1]=y+UP;lv[k+2]=z;if(j===NR){const q=(i+1)*3;tv[q]=x;tv[q+1]=y+UP;tv[q+2]=z}}}
-  tv[0]=0;tv[1]=top(0)+UP;tv[2]=0;const nl=Math.hypot(tilt,1);for(let i=0;i<NA+2;i++){tn[i*3]=-tilt/nl;tn[i*3+1]=1/nl}
-  lg.attributes.position.needsUpdate=tg.attributes.position.needsUpdate=tg.attributes.normal.needsUpdate=true;lg.computeVertexNormals();
-  const n=lg.attributes.normal;for(let j=0;j<=NR;j++){const a=j*(NA+1),b=a+NA,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}}
- fill(.5,0);lg.boundingSphere=tg.boundingSphere=new T.Sphere(new T.Vector3(),2);
- const liqM=new T.MeshPhysicalMaterial({transmission:1,roughness:.02,ior:1.36,thickness:1.5,attenuationColor:C(S[0].liq),attenuationDistance:.95,envMapIntensity:.5,depthWrite:false});
- // light gathers at the edges and base of the liquid
- liqM.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=clamp(.5+.55*vViewPosition.y,.25,1.3)+2.2*pow(1.-abs(normal.z),1.6);')};
- const liquid=new T.Mesh(lg,liqM);liquid.renderOrder=2;bottle.add(liquid);
- const topM=new T.MeshBasicMaterial({color:C(S[0].liq),transparent:true,opacity:.75,side:T.DoubleSide,depthWrite:false});
- const skin=new T.Mesh(tg,topM);skin.renderOrder=3;bottle.add(skin);
- // reflections and the dark rim that makes glass readable on a bright field
- const rim={edge:{value:C('#8d9697')}};
- const shine=new T.Mesh(shellG,new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:rim,
-  vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-  fragmentShader:`varying vec3 n,v;uniform vec3 edge;float bx(vec2 p,vec2 c,vec2 s,float e){vec2 d=abs(p-c)-s;return smoothstep(e,-e,max(d.x,d.y));}
-  void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(-V,N);float f=pow(1.-max(dot(N,V),0.),3.);
-  vec2 q=r.xy/(1.+abs(r.z));float h=bx(q,vec2(-.52,.2),vec2(.085,.34),.012)*.85+bx(q,vec2(.58,.02),vec2(.03,.3),.012)*.55+bx(q,vec2(.05,.66),vec2(.3,.05),.02)*.6;
-  float d=smoothstep(.1,.8,f)*.42;gl_FragColor=vec4(edge*d+vec3(h),clamp(d+h*.6,0.,1.));
-  #include <colorspace_fragment>
-  }`}));shine.renderOrder=6;bottle.add(shine);
- // printing on the glass: name, and the marks the liquid falls past
- const pc=document.createElement('canvas');pc.width=pc.height=1024;const pt=new T.CanvasTexture(pc);pt.anisotropy=8;
- {const g=pc.getContext('2d'),y=l=>512-(l*HI+UP)/HO*512;g.scale(1,WO/HO);const Y=v=>v*HO/WO;g.fillStyle='#fff';g.textAlign='center';g.letterSpacing='14px';g.font='400 92px "Marcellus",Georgia,serif';g.fillText('HALVARD',437,Y(560));g.letterSpacing='1px';g.font='500 32px "Instrument Sans",Arial';g.fillText('Eau de parfum, 50 ml',430,Y(560)+56);
-  g.textAlign='left';g.font='500 29px "Instrument Sans",Arial';[['6 pm',1],['9 pm',2],['1 am',3]].forEach(([s,i])=>{const q=Y(y(S[i].level));g.fillRect(742,q-2,44,4);g.fillText(s,796,q+10)})}
- const printM=new T.MeshBasicMaterial({map:pt,alphaMap:pt,transparent:true,depthWrite:false,color:C('#f1ebdf')});printM.map=null;
- const print=new T.Mesh(new T.PlaneGeometry(WO*2,HO*2),printM);print.position.z=DO+.004;print.renderOrder=5;bottle.add(print);
- // cap: knurled steel, like a watch crown, over a brass ring
- const steel=new T.MeshStandardMaterial({color:C('#8f9698'),metalness:1,roughness:.26,envMapIntensity:1.5}),brass=new T.MeshStandardMaterial({color:C('#c99a48'),metalness:1,roughness:.2,envMapIntensity:1.4});
- {const pt2=a=>a.map(p=>new T.Vector2(...p)),R1=.43,kn=new T.CylinderGeometry(R1,R1,.4,720,1,true),p=kn.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1-.035*Math.pow(.5+.5*Math.cos(a*60),2);p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)}kn.computeVertexNormals();const k=new T.Mesh(kn,steel);k.position.y=1.56;bottle.add(k);
-  bottle.add(new T.Mesh(new T.LatheGeometry(pt2([[R1-.03,1.755],[R1,1.765],[R1,1.83],[R1-.015,1.86],[R1-.05,1.875],[0,1.875]]),96),steel),
-   new T.Mesh(new T.LatheGeometry(pt2([[.3,1.28],[R1-.02,1.28],[R1,1.295],[R1,1.35],[R1-.02,1.365],[.3,1.365]]),96),brass),
-   new T.Mesh(new T.LatheGeometry(pt2([[0,1.16],[.3,1.16],[.3,1.29]]),64),steel))}
-
- // seven ingredients, at different depths
- const phys=(c,o)=>new T.MeshPhysicalMaterial({color:C(c),roughness:.45,clearcoat:.4,clearcoatRoughness:.3,envMapIntensity:.7,...o});
- const lump=(r,a,f,d=24)=>{const g=new T.SphereGeometry(r,d*2,d),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().multiplyScalar(f/r);v.multiplyScalar(1+a*(Math.sin(n.x*1.7+n.y)+Math.sin(n.y*2.1-n.z*1.3)+Math.sin(n.z*1.9+n.x*.7)));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
- function peel(){const g=new T.BufferGeometry(),v=[],ix=[],n=120,m=6;for(let i=0;i<=n;i++){const u=i/n,a=u*Math.PI*3.4,r=.34-.1*u,w=.17*Math.sin(Math.PI*clamp(u*.96+.02))**.5;for(let j=0;j<=m;j++){const s=j/m-.5,b=r+.05*(1-4*s*s);v.push(Math.cos(a)*b,(u-.5)*1.05+s*w*1.8,Math.sin(a)*b)}}
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+m+1;ix.push(a,a+1,b,b,a+1,b+1)}g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();
-  const G=new T.Group();G.add(new T.Mesh(g,phys('#d98a12',{side:T.FrontSide,roughness:.5})),new T.Mesh(g,phys('#fff3cf',{side:T.BackSide,roughness:.9,clearcoat:0})));return G}
- function petal(){const g=new T.PlaneGeometry(1,1,24,24),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,t=p.getY(i)+.5,w=.42*Math.pow(Math.sin(Math.PI*Math.pow(clamp(t*.94+.03),.72)),.7),x=u*w;p.setXYZ(i,x,(t-.5)*.95,.9*x*x+.28*(t-.5)**2+.05*Math.sin(u*3+t*5))}g.computeVertexNormals();return new T.Mesh(g,phys('#74441c',{side:T.DoubleSide,roughness:.55,clearcoat:.25}))}
- function berries(){const G=new T.Group(),g=lump(.12,.035,4.6,32),m=phys('#2a2522',{roughness:.5,envMapIntensity:1.3});[[0,0,0],[.27,.1,.05],[-.2,.2,-.1],[.1,.32,.08],[.02,-.27,.1]].forEach(p=>{const b=new T.Mesh(g,m);b.position.set(...p);b.rotation.set(p[0]*9,p[1]*9,0);G.add(b)});return G}
- const resin=r=>new T.Mesh(lump(r,.09,1.5,32),phys('#8a3f0c',{roughness:.12,clearcoat:1,clearcoatRoughness:.05,emissive:C('#4a1c02'),emissiveIntensity:.5}));
- const off=(x,y,z)=>[x,y,z,0];
- // x and y are fractions of the visible half-width and half-height; the 4th value is size
- const things=[
-  {o:peel(),p:[[-.56,.5,-.8,.8],[-.62,-.02,1.3,1.35],off(-.8,1.6,1),off(-.8,1.6,1)],r:[.5,.2,.7]},
-  {o:berries(),p:[[.62,-.56,1,1],[.9,.44,.6,1.2],off(1,1.6,.5),off(1,1.6,.5)],r:[.2,.4,0]},
-  {o:petal(),p:[[.8,.5,-1.2,.7],off(.6,-1.5,1),[.3,.5,1.2,1.05],off(.3,1.6,1)],r:[-.5,.5,.6]},
-  {o:petal(),p:[off(-1,-1.5,0),off(-1,-1.5,0),[-.93,-.5,1,1.25],off(-1,1.6,0)],r:[-.7,-.3,-.9]},
-  {o:petal(),p:[off(0,-1.6,-1),off(0,-1.6,-1),[.02,-.62,-1.4,.75],off(0,1.6,-1)],r:[.8,.2,1.8]},
-  {o:resin(.3),p:[off(-.5,-1.6,1),off(-.5,-1.6,1),off(-.5,-1.6,1),[-.12,.58,1.1,1]],r:[.3,.6,.1]},
-  {o:resin(.22),p:[off(.8,-1.6,1),off(.8,-1.6,1),off(.8,-1.6,1),[.9,-.5,1.3,1.15]],r:[.9,.1,.4]}];
- things.forEach(t=>scene.add(t.o));
- const BP=[[.0,-.04,.0,1.06],[.5,-.1,.09,1],[-.46,-.08,-.08,1],[.44,-.1,.1,.98]],BM=[[.0,.06,.0,1.2],[.2,.06,.1,1.12],[-.16,.06,-.1,1.12],[.18,.06,.08,1.12]];
-
- let W=0,H=0,small=false;
- function size(){const w=stage.clientWidth,h=stage.clientHeight;if(w===W&&Math.abs(h-H)<1)return;W=w;H=h;small=W<=900;const pr=Math.min(devicePixelRatio||1,small?2:1.75);R.setPixelRatio(pr);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
-  const bh=2*13*Math.tan(14*Math.PI/180);back.scale.set(bh*cam.aspect,bh,1);uni.asp.value=cam.aspect;words(W,H,Math.min(pr,2))}
- const ptr={x:0,y:0,sx:0,sy:0};stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr.x=e.clientX/W*2-1;ptr.y=e.clientY/H*2-1});
- const cA=C('#fff'),cB=C('#fff');let vel=0,slosh=0;
- function frame(now,dt){read();const still=calm.matches;const old=pos;pos=still?target:mix(pos,target,1-Math.exp(-dt*7));if(Math.abs(pos-target)<1e-4)pos=target;
-  const [i,m]=rooms(pos),j=i+1,t=still?0:now/1000;
-  const k=1-Math.exp(-dt*4);ptr.sx=mix(ptr.sx,still?0:ptr.x,k);ptr.sy=mix(ptr.sy,still?0:ptr.y,k);
-  uni.a.value=tex[i];uni.b.value=tex[j];uni.bgA.value.set(S[i].bg);uni.bgB.value.set(S[j].bg);uni.wA.value.set(S[i].word);uni.wB.value.set(S[j].word);uni.m.value=m;uni.t.value=t;
-  const hh=9*Math.tan(14*Math.PI/180),hw=hh*cam.aspect,B=small?BM:BP,b=B[i].map((v,n)=>mix(v,B[j][n],m)),sc=Math.min(small?.7:.94,cam.aspect*(small?1.08:.7))*b[3];
-  bottle.scale.setScalar(sc);const by=b[1]*hh-.27*sc+(still?0:Math.sin(t*.8)*.035);bottle.position.set(b[0]*hw,by,0);
-  const rz=b[2]+(still?0:Math.sin(t*.55)*.018),turn=still?0:Math.sin(m*Math.PI)*.55;bottle.rotation.set(.05+ptr.sy*.09,ptr.sx*.24-b[0]*.32+turn,rz);
-  vel=(pos-old)/Math.max(dt,.001);slosh=mix(slosh,still?0:clamp(vel*.22,-.28,.28)+Math.sin(t*1.3)*.012,1-Math.exp(-dt*3));
-  fill(mix(S[i].level,S[j].level,m),-Math.tan(rz)+slosh);
-  cA.set(S[i].liq).lerp(cB.set(S[j].liq),m);liqM.attenuationColor.copy(cA);liqM.emissive.copy(cA);liqM.emissiveIntensity=mix(S[i].glow,S[j].glow,m);topM.color.copy(cA).lerp(cB.set('#fff'),.12);
-  printM.color.set(S[i].ink).lerp(cB.set(S[j].ink),ss(.45,.6,m));rim.edge.value.set('#8d9697');
-  uni.bot.value.set(.5+(b[0]*hw*.72+.12)/(2*hw),.5+(by*.8-.2)/(2*hh),1.2*sc*1.15/(2*hh));
-  things.forEach((o,n)=>{const a=o.p[i],c=o.p[j],s=clamp(m*1.25-(n%3)*.1);const e=s*s*(3-2*s),z=mix(a[2],c[2],e),f=(9-z)/9;let g=mix(a[3],c[3],e)*(small?.52:.85);
-   o.o.visible=g>.01;if(!o.o.visible)return;o.o.scale.setScalar(g);
-   const near=.05+.07*(z+1.5);o.o.position.set(mix(a[0],c[0],e)*hw*f-ptr.sx*near,(small?mix(a[1],c[1],e)*.62+.24:mix(a[1],c[1],e))*hh*f+(still?0:Math.sin(t*.6+n*1.9)*.05)+ptr.sy*near,z);
-   o.o.rotation.set(o.r[0]+(still?0:Math.sin(t*.3+n)*.18)+e*1.2,o.r[1]+(still?0:t*.08)+e*1.6,o.r[2])});
-  R.render(scene,cam)}
- let run=false,seen=true,prev=0;
- const loop=n=>{if(!run)return;frame(n,Math.min(.05,(n-prev)/1000||.016));prev=n;requestAnimationFrame(loop)};
- const gate=()=>{const go=seen&&!document.hidden;if(go&&!run){run=true;prev=performance.now();requestAnimationFrame(loop)}else if(!go)run=false};
- const eye=new IntersectionObserver(e=>{seen=e[0].isIntersecting;gate()});
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();run=false;eye.disconnect();stage.classList.remove('on');flatMode()});
- const fit=new ResizeObserver(()=>{size();if(!run)frame(performance.now(),.016)});
- read();pos=target;size();frame(performance.now(),.016);stage.classList.add('on');fit.observe(stage);eye.observe(stage);document.addEventListener('visibilitychange',gate);
-}
-start().catch(e=>{console.warn('3D is off, showing the drawn version.',e);stage.classList.remove('on');flatMode()});
-</script>
+  <footer id="end">
+    <p class="end">HALVARD</p>
+    <div>
+      <span class="links">
+        <a href="#story">Back to six o’clock</a>
+        <a href="#perfumes">Perfumes</a>
+        <a href="#yours">Find your hour</a>
+        <a href="#samples">Samples</a>
+      </span>
+      <p>Halvard is a concept perfume house.</p>
+    </div>
+  </footer>
 </body>
 </html>
