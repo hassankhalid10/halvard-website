@@ -4,15 +4,17 @@ A landing page for Halvard, a concept perfume house for men. A 3D glass bottle d
 
 ![The Halvard home page, with a glass perfume bottle in front of the word HALVARD](docs/screenshot.png)
 
-> **Demo site.** Prices are placeholders, and the order form validates its input but sends nothing.
+> **Concept project.** The perfumes and prices are fictional, and the order form validates its input but sends nothing.
 
 ## Features
 
 - **Scroll-driven 3D story.** A glass bottle with real refraction, a level liquid surface that sloshes as you scroll, a knurled steel cap, and ingredients that drift in and out for each hour.
-- **Perfume list.** Three perfumes in an accordion, each with its notes at 6 pm, 9 pm and 1 am.
+- **Fast start.** A still bottle shows at once. The 3D scene prepares in the background and fades in over it.
+- **Menu.** Stays at the top, hides while you scroll down, and counts your samples.
+- **Perfume list.** Three perfumes in an accordion, each with its scent, strength, best occasion, and notes at 6 pm, 9 pm and 1 am.
 - **Find your hour.** Drag a slider to a time of night and the page recommends a perfume, over a chart of how each one rises and fades.
-- **Sample order form.** Tap a vial to fill it. The total and every "Add a sample" button on the page stay in sync.
-- **Works without 3D.** If WebGL is unavailable, the page shows a drawn bottle with the same text and the same scroll story.
+- **Sample order form.** Tap a vial to fill it. The total, the menu count and every "Add a sample" button on the page stay in sync.
+- **Works without 3D.** If WebGL is unavailable, the page shows a still bottle with the same text and the same scroll story.
 - **Accessible.** Skip link, keyboard-operable controls, visible focus, live regions for results, and support for `prefers-reduced-motion`.
 - **Responsive.** Separate bottle placement and type sizes for small screens.
 
@@ -68,6 +70,7 @@ halvard-website/
 ├── index.html              Page markup
 ├── css/
 │   ├── base.css            Colours, fonts, buttons and resets
+│   ├── nav.css             Menu
 │   ├── story.css           Scrolling story at the top of the page
 │   ├── perfumes.css        Perfume accordion
 │   ├── finder.css          "Find your hour" slider and chart
@@ -75,6 +78,7 @@ halvard-website/
 │   └── footer.css          Footer
 ├── js/
 │   ├── shop.js             Perfume data, accordion, slider and order form
+│   ├── nav.js              Menu behaviour
 │   ├── story.js            Scroll story and the fallback without 3D
 │   └── scene/              3D scene, loaded by story.js in this order after Three.js
 │       ├── view.js             Shared camera constants
@@ -85,8 +89,9 @@ halvard-website/
 │       ├── ingredients.js      Orange peel, peppercorns, leaves and resin
 │       └── index.js            Renderer, camera, sizing and render loop
 ├── fonts/                  Self-hosted fonts and their licences
+├── images/                 Still bottle and favicon
 ├── vendor/                 Three.js and its licence
-└── docs/                   Screenshot used in this README
+└── docs/                   Redesign plan and the screenshot used in this README
 ```
 
 ## Customisation
@@ -99,7 +104,7 @@ halvard-website/
 | Colours, liquid level and title of each hour in the story | `ROOMS` in [js/story.js](js/story.js) |
 | Story text | The `.panel` elements in [index.html](index.html) |
 | Page colours and fonts | `:root` in [css/base.css](css/base.css) |
-| Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js) |
+| Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js). For the first hour, also update `.still` in [css/story.css](css/story.css). |
 
 ## Deployment
 
@@ -109,13 +114,13 @@ To publish with GitHub Pages, open the repository's **Settings → Pages**, choo
 
 ## Before going live
 
-- Replace the placeholder prices.
+- Replace the fictional prices.
 - Connect the order form to a shop or email service. The place to do it is `submitOrder` in [js/shop.js](js/shop.js).
-- Remove the "Demo shop" note in [index.html](index.html).
+- Replace the "concept project" note in the footer of [index.html](index.html), and the confirmation message in `submitOrder`.
 
 ## Browser support
 
-Current versions of Chrome, Edge, Firefox and Safari. Browsers without WebGL 2 get the drawn bottle.
+Current versions of Chrome, Edge, Firefox and Safari. Browsers without WebGL 2 get the still bottle.
 
 ## Credits
 

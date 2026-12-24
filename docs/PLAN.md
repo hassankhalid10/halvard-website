@@ -1,6 +1,6 @@
 # Halvard redesign plan
 
-**Status:** waiting for approval. No site code has been changed yet.
+**Status:** step 1 is built and tested. Step 2 is waiting for approval.
 
 ## Goal
 
@@ -46,13 +46,13 @@ Measured locally with Lighthouse. Mobile is simulated, not a real phone.
 
 ## Step 1: loading, menu and cleanup
 
-- [ ] **Find the cause of the freeze.** Time each part of the 3D setup.
-- [ ] **Show a still bottle first.** Render it from the 3D scene and save it in `images/`.
-- [ ] **Load the 3D in stages.** Fade it in over the still image.
-- [ ] **Add a sticky menu.** Logo, links and a live "Samples (0)" count. It hides on scroll down and returns on scroll up.
-- [ ] **Rewrite the text.** Use simple, elegant wording that tells a first-time visitor what Halvard is and explains the hours. See [New text](#new-text).
-- [ ] **Clean up.** Add a favicon, remove "(placeholder price)" from the page, and replace the "Demo shop" line with a "Concept project" note in the footer.
-- [ ] **Test and compare.** Take before and after screenshots and scores.
+- [x] **Find the cause of the freeze.** Time each part of the 3D setup.
+- [x] **Show a still bottle first.** Render it from the 3D scene and save it in `images/`.
+- [x] **Load the 3D in stages.** Fade it in over the still image.
+- [x] **Add a sticky menu.** Logo, links and a live "Samples (0)" count. It hides on scroll down and returns on scroll up.
+- [x] **Rewrite the text.** Use simple, elegant wording that tells a first-time visitor what Halvard is and explains the hours. See [New text](#new-text).
+- [x] **Clean up.** Add a favicon, remove "(placeholder price)" from the page, and replace the "Demo shop" line with a "Concept project" note in the footer.
+- [x] **Test and compare.** Take before and after screenshots and scores.
 
 **Files:** `index.html`, `css/story.css`, `css/nav.css` (new), `js/shop.js`, `js/story.js`, `js/scene/`, `images/` (new)
 
@@ -64,11 +64,20 @@ Measured locally with Lighthouse. Mobile is simulated, not a real phone.
 - There are no console errors
 - Someone new to the site can say what Halvard sells, and what the hours mean, after reading the hero and story
 
-**Risk:** if the 3D setup can't be split up enough, the glass will need to be slightly simpler. The difference will be shown for approval first.
+**Result:** the freeze came from the browser preparing the 3D materials (shaders), not from the bottle's shape. They are now prepared in the background, so the glass didn't need to be simplified.
+
+| Measure | Desktop before | Desktop after | Mobile before | Mobile after |
+| --- | --- | --- | --- | --- |
+| Performance score | 71 | 100 | 70 | 76 |
+| Longest freeze while loading | 1.1 s | 0.11 s | 4.3 s | 0.65 s |
+| Accessibility score | 100 | 100 | 100 | 100 |
+| Page size | 244 KB | 348 KB | 244 KB | 348 KB |
+
+The extra size is mostly the still bottle image.
 
 ## New text
 
-Draft for approval. It replaces the current wording in `index.html` and `js/shop.js`.
+In use on the site since step 1, in `index.html` and `js/shop.js`.
 
 **Writing rules**
 
@@ -117,6 +126,8 @@ Section heading: **Three perfumes for one evening**
 - **Opening line:** For the last one to leave.
 - **Description:** The streets are empty and the night is still on your coat. Oud, incense and black pepper, dark and slow.
 - **Good to know:** Dark and rich. Strong. For late nights and cold weather.
+
+"Good to know" is shown as three short rows: Scent, Strength and Good for.
 
 **Notes**, shown as a short list with plain labels:
 
@@ -181,7 +192,7 @@ Byredo, Le Labo, Creed and D.S. & Durga pages were read directly, though parts o
 ## Step 2: perfumes and "Find your hour"
 
 - [ ] **Build the perfume switcher.** It replaces the accordion and is the main interactive moment of the site. See [Perfume switcher](#perfume-switcher).
-- [ ] **Connect the story.** Each "Strongest now" link opens that perfume in the switcher.
+- [ ] **Connect the story.** Each "Strongest now" link opens that perfume in the switcher. In step 1 the links open the accordion.
 - [ ] **Rebuild "Find your hour".** The slider changes the sky, the liquid level and the recommended bottle together.
 - [ ] **Replace the flat grey background** with a dusk-to-midnight gradient.
 - [ ] **Test and compare.** Check fast repeated switching, keyboard, touch, reduced motion and the version without 3D.
