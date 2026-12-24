@@ -21,15 +21,16 @@
   const MAX_FRAME = 0.05; // seconds
 
   // Bottle placement per room, and then for the perfumes. x and y are fractions of the visible half-width and half-height.
+  // The first room has none: there the bottle covers the still image, see `measureStill`.
   const PLACEMENTS = [
-    { x: 0, y: -0.04, tilt: 0, scale: 1.06 },
+    null,
     { x: 0.5, y: -0.1, tilt: 0.09, scale: 1 },
     { x: -0.46, y: -0.08, tilt: -0.08, scale: 1 },
     { x: 0.44, y: -0.1, tilt: 0.1, scale: 0.98 },
     { x: 0, y: -0.04, tilt: 0, scale: 1.06 },
   ];
   const SMALL_PLACEMENTS = [
-    { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
+    null,
     { x: 0.2, y: 0.06, tilt: 0.1, scale: 1.12 },
     { x: -0.16, y: 0.06, tilt: -0.06, scale: 1.12 },
     { x: 0.18, y: 0.06, tilt: 0.08, scale: 1.12 },
@@ -54,6 +55,11 @@
     { focus: [0, -1.2], screen: [-0.1, -0.24], distance: 8.1 },
     { focus: [0, -1.2], screen: [0.12, -0.24], distance: 8.1 },
   ];
+
+  // The still image is this many bottle units wide, with the centre of the bottle this far down.
+  const STILL_WIDTH = 2.4;
+  const STILL_CENTRE = 2;
+  const DROP = 0.27; // the bottle hangs this far below its placement, to make room for the cap
 
   /** Moves a value towards its target at a speed that doesn't depend on frame rate. */
   const ease = (value, target, speed, delta) => lerp(value, target, 1 - Math.exp(-delta * speed));
@@ -162,7 +168,24 @@
 
     /* ---------- Sizing ---------- */
 
-    const view = { width: 0, height: 0, small: false };
+    const view = { width: 0, height: 0, small: false, fit: 1, first: null };
+    const stillImage = stage.querySelector('.still');
+
+    /** The placement that puts the 3D bottle exactly over the still image. */
+    function measureStill() {
+      const style = getComputedStyle(stillImage);
+      const unit = parseFloat(style.width) / STILL_WIDTH; // in pixels
+      const halfHeight = halfHeightAt(CAMERA_DISTANCE);
+      const scale = (unit * 2 * halfHeight) / view.height;
+      const centre = parseFloat(style.top) + STILL_CENTRE * unit;
+      return {
+        x: (parseFloat(style.left) / view.width) * 2 - 1,
+        y: 1 - (centre / view.height) * 2 + (DROP * scale) / halfHeight,
+        facing: 0, // the still image is seen from the front, wherever it is
+        tilt: 0,
+        scale: scale / view.fit,
+      };
+    }
 
     function resize() {
       const width = stage.clientWidth;
@@ -177,6 +200,10 @@
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      view.fit = view.small
+        ? Math.min(0.7, camera.aspect * 1.08)
+        : Math.min(0.94, camera.aspect * 0.7);
+      view.first = measureStill();
       camera.updateProjectionMatrix();
       backdrop.resize(view, pixelRatio);
     }
@@ -207,26 +234,25 @@
     /** Moves the bottle for a transition and returns where it ended up. */
     function placeBottle({ from, to, progress, turn }, { time, still, halfWidth, halfHeight }) {
       const placements = view.small ? SMALL_PLACEMENTS : PLACEMENTS;
-      const placeOf = (look) => placements[Math.min(look, firstPerfume)];
-      const between = (key) => lerp(placeOf(from)[key], placeOf(to)[key], progress);
+      const placeOf = (look) => placements[Math.min(look, firstPerfume)] ?? view.first;
+      const start = placeOf(from);
+      const end = placeOf(to);
+      const between = (key) => lerp(start[key], end[key], progress);
 
-      const fit = view.small
-        ? Math.min(0.7, camera.aspect * 1.08)
-        : Math.min(0.94, camera.aspect * 0.7);
-      const scale = fit * between('scale');
-      const side = between('x');
+      const scale = view.fit * between('scale');
+      const facing = lerp(start.facing ?? start.x, end.facing ?? end.x, progress);
       const bob = still ? 0 : Math.sin(time * 0.8) * 0.035;
       const sway = still ? 0 : Math.sin(time * 0.55) * 0.018;
 
-      const x = side * halfWidth;
-      const y = between('y') * halfHeight - 0.27 * scale + bob;
+      const x = between('x') * halfWidth;
+      const y = between('y') * halfHeight - DROP * scale + bob;
       const tilt = between('tilt') + sway;
 
       bottle.group.scale.setScalar(scale);
       bottle.group.position.set(x, y, 0);
       bottle.group.rotation.set(
         0.05 + parallax.y * 0.09,
-        parallax.x * 0.24 - side * 0.32 + (still ? 0 : turn),
+        parallax.x * 0.24 - facing * 0.32 + (still ? 0 : turn),
         tilt,
       );
       return { x, y, scale, tilt };

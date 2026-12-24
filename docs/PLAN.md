@@ -1,6 +1,6 @@
 # Halvard redesign plan
 
-**Status:** all four steps are built and tested.
+**Status:** done. All four steps are built and tested. What could not be tested here is listed under [Not checked yet](#not-checked-yet).
 
 ## Goal
 
@@ -287,6 +287,7 @@ The new images load only when the visitor scrolls near them.
 - [x] The story's bottle moves smoothly into the perfume switcher (done in step 2)
 - [x] Hover: light follows the pointer across the glass
 - [x] Fix the label where the liquid line crosses it at 9 pm, and where a reflection washes it out mid-turn
+- [x] Keep the opening text clear of the bottle on small phones and on phones held sideways
 - [x] Test and compare
 
 **Timing:** 0.2 to 0.3 s for controls, 0.8 to 1.2 s for reveals, about 1.4 s for a perfume switch, with one shared easing curve and no bouncing.

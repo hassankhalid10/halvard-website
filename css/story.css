@@ -30,8 +30,8 @@
 
 /*
  * The word and the still bottle sit exactly where the 3D scene draws them, so the
- * canvas can fade in over them without a jump. If you change PLACEMENTS in
- * js/scene/index.js or drawWord in js/scene/backdrop.js, change these too.
+ * canvas can fade in over them without a jump. The scene reads the place of the bottle
+ * from here. If you change drawWord in js/scene/backdrop.js, change .word too.
  */
 .word,
 .still {
@@ -62,6 +62,32 @@
   .still {
     --unit: calc(min(70cqh, 108cqw) * 0.2407);
     top: calc(43.5cqh - 1.73 * var(--unit));
+  }
+}
+/* On phones the bottle fits between the word and the text, whatever the height of the screen. */
+@container (max-width: 520px) {
+  .still {
+    --text: 300px; /* height of the opening text, with the space around it */
+    --cap: calc(12cqh + 14cqw); /* where the cap may start: just over the foot of the word */
+    --floor: calc(100cqh - var(--text));
+    --unit: min(16.85cqh, 26cqw, (var(--floor) - var(--cap)) / 3.075);
+    top: calc(min(43.5cqh + 1.47 * var(--unit), var(--floor)) - 3.2 * var(--unit));
+  }
+}
+@container (max-width: 520px) and (max-height: 720px) {
+  .still {
+    --text: 236px;
+  }
+}
+@container (max-width: 350px) and (max-height: 720px) {
+  .still {
+    --text: 228px;
+  }
+}
+/* A phone on its side: the text is on the left, so the bottle moves to the right. */
+@container (max-width: 900px) and (max-height: 560px) {
+  .still {
+    left: 74%;
   }
 }
 
@@ -241,6 +267,15 @@
 @media (max-width: 350px), (max-width: 520px) and (max-height: 720px) {
   .panel .cue {
     display: none;
+  }
+}
+@media (max-width: 350px) and (max-height: 720px) {
+  .panel.intro p {
+    font-size: 16px;
+    line-height: 1.38;
+  }
+  .panel.intro .btn {
+    margin-top: 14px;
   }
 }
 @media (max-height: 560px) {

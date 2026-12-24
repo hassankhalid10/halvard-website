@@ -19,7 +19,7 @@ A landing page for Halvard, a concept perfume house for men. A 3D glass bottle d
 - **Sample box.** A gift box opens to show three vials. Tap one to fill it and close its cap. The total, the menu count and every "Add a sample" button on the page stay in sync.
 - **Works without 3D.** If WebGL is unavailable, the page shows a still bottle with the same text and the same scroll story.
 - **Accessible.** Skip link, keyboard-operable controls, visible focus, live regions for results, and support for `prefers-reduced-motion`.
-- **Responsive.** Separate bottle placement and type sizes for small screens.
+- **Responsive.** Separate bottle placement and type sizes for small screens, down to 320 px wide and for phones held sideways.
 
 ## Tech stack
 
@@ -114,7 +114,7 @@ halvard-website/
 | Page colours and fonts | `:root` in [css/base.css](css/base.css) |
 | Close-ups in the story | `CLOSE_UPS` and `SMALL_CLOSE_UPS` in [js/scene/index.js](js/scene/index.js) |
 | Opening animation | The opening section of [css/story.css](css/story.css) |
-| Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js). For the first hour, also update `.still` in [css/story.css](css/story.css). |
+| Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js). For the opening screen, edit `.still` in [css/story.css](css/story.css); the 3D bottle follows it. |
 
 ## Deployment
 
