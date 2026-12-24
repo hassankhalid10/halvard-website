@@ -1,26 +1,65 @@
+@property --fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
 footer {
   background: var(--black);
   color: var(--bone);
-  padding: clamp(40px, 6vw, 90px) var(--pad) 28px;
+  padding: clamp(56px, 7vw, 110px) var(--pad) 28px;
   overflow: hidden;
 }
+/* The name fills with perfume when the page ends. */
 footer .end {
+  --fill: 46%;
   white-space: nowrap;
-  font: 400 calc((100vw - 2 * var(--pad)) * 0.23)/1 var(--big);
+  font: 400 calc((100vw - 2 * var(--pad)) * 0.224) / 1 var(--big);
+  background: linear-gradient(
+    to top,
+    #a5521a 14%,
+    #e79a35 var(--fill),
+    var(--bone) var(--fill)
+  );
+  background-clip: text;
+  color: transparent;
+  transition: --fill 2.4s cubic-bezier(0.3, 0, 0.2, 1);
 }
-footer div {
+footer.waiting .end {
+  --fill: 14%;
+}
+.footer-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
+  gap: 20px 32px;
+  align-items: flex-end;
   justify-content: space-between;
-  margin-top: clamp(36px, 5vw, 70px);
+  margin-top: clamp(28px, 4vw, 56px);
+  padding-top: 20px;
+  border-top: 1px solid rgb(198 161 91 / 0.35);
+}
+.footer-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  list-style: none;
 }
 footer a {
   display: inline-block;
-  padding: 8px 0;
-  margin-right: 22px;
+  padding: 9px 0;
+  text-decoration: none;
+  background: linear-gradient(var(--brass), var(--brass)) 0 calc(100% - 6px) / 0 1px
+    no-repeat;
+  transition: background-size 0.3s var(--ease);
 }
-footer .links {
-  display: flex;
-  flex-wrap: wrap;
+footer a:hover {
+  background-size: 100% 1px;
+}
+.footer-row p {
+  padding: 9px 0;
+  font-size: 16px;
+}
+@media (forced-colors: active) {
+  footer .end {
+    color: CanvasText;
+  }
 }

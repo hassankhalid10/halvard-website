@@ -17,7 +17,7 @@
       reason: 'Fresh at the start of the evening, then soft and woody.',
       background: '#17352c',
       foreground: '#e4ddd0',
-      liquid: '#b9c25a', // on the sample vials
+      liquid: '#b9c25a', // the surface line in "Find your hour"
       look: {
         word: '#b4bfa9',
         liquid: '#d3d65f',

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/story.css">
   <link rel="stylesheet" href="css/perfumes.css">
   <link rel="stylesheet" href="css/finder.css">
+  <link rel="stylesheet" href="css/house.css">
   <link rel="stylesheet" href="css/samples.css">
   <link rel="stylesheet" href="css/footer.css">
   <script src="js/perfumes.js" defer></script>
@@ -20,6 +21,7 @@
   <script src="js/switcher.js" defer></script>
   <script src="js/finder.js" defer></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/reveal.js" defer></script>
   <script src="js/story.js" defer></script>
 </head>
 <body>
@@ -31,6 +33,7 @@
     <div class="nav-links" id="navLinks">
       <a href="#perfumes">Perfumes</a>
       <a href="#yours">Find your hour</a>
+      <a href="#house">The House</a>
     </div>
     <a class="bag" href="#samples">Samples (<span id="sampleCount">0</span>)</a>
   </nav>
@@ -136,42 +139,70 @@
       </div>
     </section>
 
-    <section id="samples">
+    <section id="house" aria-labelledby="houseTitle">
+      <div class="house-text">
+        <h2 id="houseTitle">The House</h2>
+        <p>Halvard is an imagined perfume house with one simple idea. An evening has a beginning, a middle and an end. Your perfume should too.</p>
+      </div>
+      <figure class="detail" data-reveal>
+        <div class="frame"><img src="images/detail-cap.webp" width="1000" height="1250" alt="Close-up of the ridged steel cap on a bottle of Cold Iron" loading="lazy"></div>
+        <figcaption><b>The cap</b>Ridged metal, like the crown of a good watch.</figcaption>
+      </figure>
+      <figure class="detail" data-reveal style="--order:1">
+        <div class="frame"><img src="images/detail-glass.webp" width="800" height="1000" alt="Close-up of the thick glass base of a bottle of Saddle &amp; Smoke" loading="lazy"></div>
+        <figcaption><b>The glass</b>Thick at the base, so it sits heavy in the hand.</figcaption>
+      </figure>
+      <figure class="detail" data-reveal style="--order:2">
+        <div class="frame"><img src="images/detail-liquid.webp" width="800" height="1000" alt="Close-up of the label and dark red perfume of Black Meridian" loading="lazy"></div>
+        <figcaption><b>The perfume</b>Only three. Each one has its own part of the night.</figcaption>
+      </figure>
+    </section>
+
+    <section id="samples" aria-labelledby="samplesTitle">
       <div class="wrap">
-        <div>
-          <h2>Try it before you buy</h2>
+        <div class="samples-intro">
+          <h2 id="samplesTitle">Try it before you buy</h2>
           <p>Perfume smells different on skin than on paper. Wear a 2&nbsp;ml sample for one evening, then decide.</p>
-          <ul class="wear">
-            <li><b>At 6 pm</b>Spray once on your wrist. Don’t rub it.</li>
-            <li><b>At 9 pm</b>Smell it again. It will have changed.</li>
-            <li><b>At 1 am</b>Still love it? That’s your perfume.</li>
-          </ul>
         </div>
         <form id="order" novalidate>
           <fieldset>
             <legend>Choose your samples</legend>
-            <div class="vials" id="vials"></div>
+            <div class="box" data-reveal>
+              <div class="lid" aria-hidden="true">
+                <span class="lid-outside">HALVARD</span>
+                <span class="lid-inside"></span>
+              </div>
+              <!-- Filled in by js/shop.js -->
+              <div class="vials" id="vials"></div>
+            </div>
           </fieldset>
           <div class="send">
             <p id="sum"></p>
+            <p id="total"></p>
             <label for="email">Your email<input id="email" type="email" autocomplete="email"></label>
             <button class="btn" id="go">Order samples</button>
             <p id="msg" role="status"></p>
           </div>
         </form>
+        <ul class="wear">
+          <li><b>At 6 pm</b>Spray once on your wrist. Don’t rub it.</li>
+          <li><b>At 9 pm</b>Smell it again. It will have changed.</li>
+          <li><b>At 1 am</b>Still love it? That’s your perfume.</li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer id="end">
-    <p class="end">HALVARD</p>
-    <div>
-      <span class="links">
-        <a href="#story">Back to top</a>
-        <a href="#perfumes">Perfumes</a>
-        <a href="#yours">Find your hour</a>
-        <a href="#samples">Samples</a>
-      </span>
+  <footer id="end" data-reveal>
+    <p class="end" aria-hidden="true">HALVARD</p>
+    <div class="footer-row">
+      <ul>
+        <li><a href="#story">Back to top</a></li>
+        <li><a href="#perfumes">Perfumes</a></li>
+        <li><a href="#yours">Find your hour</a></li>
+        <li><a href="#house">The House</a></li>
+        <li><a href="#samples">Samples</a></li>
+      </ul>
       <p>Halvard is a concept project. The perfumes and prices are fictional.</p>
     </div>
   </footer>

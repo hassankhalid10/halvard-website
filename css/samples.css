@@ -1,21 +1,34 @@
+/* The sample box: a lid that opens, three vials that fill, and the order form. */
 #samples {
   background: var(--coal);
-  padding: clamp(88px, 8vw, 120px) var(--pad) clamp(56px, 8vw, 120px);
+  padding: clamp(96px, 9vw, 150px) var(--pad);
+  overflow: clip;
 }
 .wrap {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 48px clamp(36px, 7vw, 120px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "intro order"
+    "wear order";
+  gap: 0 clamp(36px, 7vw, 120px);
   max-width: 1500px;
   margin: auto;
+}
+.samples-intro {
+  grid-area: intro;
+}
+#order {
+  grid-area: order;
 }
 #samples h2 {
   font-size: clamp(40px, 4.6vw, 76px);
   margin-bottom: 22px;
 }
 .wear {
+  grid-area: wear;
   list-style: none;
-  margin-top: 30px;
+  margin-top: 36px;
 }
 .wear li {
   padding: 14px 0;
@@ -23,6 +36,7 @@
 }
 .wear b {
   display: block;
+  font: 400 22px/1.4 var(--big);
 }
 fieldset {
   border: 0;
@@ -30,57 +44,142 @@ fieldset {
   padding: 0;
 }
 legend {
-  font-weight: 600;
+  font: 400 24px/1.2 var(--big);
   padding: 0;
-  margin-bottom: 14px;
+}
+
+/* ---------- Box ---------- */
+
+.box {
+  position: relative;
+  margin-top: clamp(100px, 10.5vw, 146px); /* room for the open lid, below the heading */
+  perspective: 5200px;
+  perspective-origin: top;
+}
+.lid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: top;
+  transform-style: preserve-3d;
+  transform: rotateX(101deg);
+  transition: transform 1.5s cubic-bezier(0.5, 0, 0.15, 1);
+  pointer-events: none;
+}
+.waiting .lid {
+  transform: none;
+}
+.lid span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  backface-visibility: hidden;
+}
+.lid-outside {
+  background: linear-gradient(150deg, #24292c, #101314 55%, #1a1e20);
+  border: 1px solid rgb(198 161 91 / 0.55);
+  color: var(--brass);
+  font: 400 clamp(26px, 4vw, 58px) / 1 var(--big);
+  letter-spacing: 0.16em;
+}
+.lid-inside {
+  background: linear-gradient(#a35a35, #6e3318);
+  transform: rotateX(180deg);
 }
 .vials {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 2vw, 28px);
+  gap: clamp(8px, 1.6vw, 22px);
+  padding: clamp(12px, 2vw, 28px);
+  border: 1px solid rgb(198 161 91 / 0.55);
+  border-radius: 4px;
+  background: radial-gradient(120% 90% at 50% 0, #63301a, #3a190c);
+  box-shadow:
+    inset 0 0 0 7px #14181a,
+    inset 0 14px 34px 6px rgb(0 0 0 / 0.55),
+    0 40px 60px -30px rgb(0 0 0 / 0.8);
 }
 .vial {
   position: relative;
-  cursor: pointer;
   display: block;
+  padding-bottom: 10px;
   text-align: center;
+  cursor: pointer;
 }
 .vial input {
   position: absolute;
-  opacity: 0;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
-.vial svg {
-  display: block;
+/* The hollow the vial lies in. */
+.slot {
+  display: grid;
+  justify-items: center;
+  padding: 26px 0 16px;
+  border-radius: 999px;
+  width: min(100%, 132px);
+  margin: 12px auto 0;
+  background: linear-gradient(#1c0b05, #2e140a);
+  box-shadow:
+    inset 0 10px 18px rgb(0 0 0 / 0.75),
+    inset 0 -2px 3px rgb(255 214 170 / 0.16);
+}
+.glass {
+  position: relative;
+  height: clamp(210px, 25vw, 340px);
+  aspect-ratio: 230 / 880;
+  transition: transform 0.5s var(--ease);
+}
+.vial:hover .glass {
+  transform: translateY(-5px);
+}
+.glass img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: clamp(220px, 28vw, 380px);
-  overflow: visible;
+  height: 100%;
 }
-.vial .liq {
-  transform: translateY(178px);
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+.glass .full {
+  clip-path: inset(92% 0 0);
+  transition: clip-path 0.9s var(--ease);
 }
-.vial input:checked ~ svg .liq {
+.vial input:checked ~ .slot .full {
+  clip-path: inset(29% 0 0);
+}
+/* The cap waits above the vial, and closes once it is full. */
+.glass .cap {
+  transform: translateY(-7%);
+  transition: transform 0.3s ease;
+}
+.vial input:checked ~ .slot .cap {
   transform: none;
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1) 0.65s;
 }
-.vial input:focus-visible ~ svg {
-  outline: 3px solid var(--line);
-  outline-offset: 6px;
+.vial input:focus-visible ~ .slot {
+  outline: 3px solid var(--bone);
+  outline-offset: 5px;
 }
 .vial strong {
   display: block;
-  font: 400 clamp(20px, 2.1vw, 32px)/1.05 var(--big);
-  margin-top: 14px;
+  font: 400 clamp(18px, 1.9vw, 28px) / 1.1 var(--big);
+  margin-top: 16px;
 }
 .vial small {
+  display: inline-block;
+  margin-top: 4px;
   font-size: 15px;
 }
 .vial .y {
   display: none;
+  color: #e7c98d;
 }
 .vial input:checked ~ small .y {
   display: inline;
@@ -88,19 +187,25 @@ legend {
 .vial input:checked ~ small .n {
   display: none;
 }
+
+/* ---------- Order ---------- */
+
 .send {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px 14px;
   align-items: end;
-  margin-top: 36px;
-  border-top: 3px solid var(--line);
-  padding-top: 22px;
+  margin-top: 30px;
 }
-.send p {
-  grid-column: 1/-1;
+#sum {
+  align-self: center;
+}
+#total {
+  font: 400 clamp(26px, 2.4vw, 36px) / 1.1 var(--big);
+  text-align: right;
 }
 .send label {
+  margin-top: 10px;
   font-weight: 600;
 }
 .send input {
@@ -109,21 +214,36 @@ legend {
   min-height: 52px;
   margin-top: 6px;
   padding: 10px 14px;
-  border: 2px solid var(--line);
+  border: 1px solid #858b8b;
   border-radius: 2px;
   background: #0c0e0f;
 }
 #msg {
+  grid-column: 1 / -1;
   min-height: 1.6em;
   font-weight: 600;
 }
 @media (max-width: 860px) {
   .wrap {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+  }
+  #order {
+    margin-top: 36px;
   }
 }
 @media (max-width: 520px) {
-  .send {
-    grid-template-columns: minmax(0, 1fr);
+  .send .btn {
+    grid-column: 1 / -1;
+  }
+  .send label {
+    grid-column: 1 / -1;
+  }
+  .slot {
+    padding: 22px 0 12px;
+  }
+  .vial small {
+    font-size: 14px;
+    white-space: nowrap;
   }
 }

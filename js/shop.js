@@ -21,24 +21,19 @@
   const email = byId('email');
   const message = byId('msg');
 
-  function vialTemplate({ id, name, liquid }) {
+  function vialTemplate({ id, name, image }) {
+    const picture = (file, className = '') =>
+      `<img class="${className}" src="images/${file}.webp" width="230" height="880" alt="" loading="lazy">`;
     return `
       <label class="vial">
         <input type="checkbox" id="v-${id}">
-        <svg viewBox="0 0 90 260" aria-hidden="true">
-          <defs>
-            <clipPath id="c-${id}">
-              <path d="M20 66h50v172a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z"/>
-            </clipPath>
-          </defs>
-          <path d="M14 60h62v180a18 18 0 0 1-18 18H32a18 18 0 0 1-18-18z" fill="#fff" fill-opacity=".1" stroke="#aeb4b3" stroke-width="2"/>
-          <g clip-path="url(#c-${id})">
-            <path class="liq" d="M0 82q22-9 45 0t45 0v190H0z" fill="${liquid}"/>
-          </g>
-          <path d="M24 74v150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-          <rect x="22" y="4" width="46" height="56" rx="3" fill="#8b9192"/>
-          <path d="M30 10v44" stroke="#fff" stroke-width="3" opacity=".45"/>
-        </svg>
+        <span class="slot">
+          <span class="glass">
+            ${picture('vial-empty')}
+            ${picture(`vial-${image}`, 'full')}
+            ${picture(`vial-cap-${image}`, 'cap')}
+          </span>
+        </span>
         <strong>${name}</strong>
         <small>
           <span class="n">Add sample</span>
@@ -54,18 +49,17 @@
   }
 
   function orderSummary(perfumes) {
-    const count = perfumes.length;
-    if (!count) return `No samples yet. Each 2 ml vial is ${formatPrice(SAMPLE_PRICE)}.`;
-
-    const names = perfumes.map((perfume) => perfume.name).join(', ');
-    const unit = count > 1 ? 'samples' : 'sample';
-    return `${names}. ${formatPrice(count * SAMPLE_PRICE)} for ${count} ${unit}.`;
+    if (!perfumes.length) return `No samples yet. Each 2 ml vial is ${formatPrice(SAMPLE_PRICE)}.`;
+    return perfumes.map((perfume) => perfume.name).join(', ');
   }
 
   /** Brings the order summary and every add/remove button in line with the vials. */
   function syncSelection() {
     const selected = selectedPerfumes();
     byId('sum').textContent = orderSummary(selected);
+    byId('total').textContent = selected.length
+      ? formatPrice(selected.length * SAMPLE_PRICE)
+      : '';
     byId('sampleCount').textContent = selected.length;
     for (const button of document.querySelectorAll('[data-add]')) {
       const added = isSelected(findPerfume(button.dataset.add));
