@@ -4,6 +4,7 @@
   const { clamp } = THREE.MathUtils;
 
   const DEPTH = -4;
+  const CLOSE_UP_GROWTH = 0.15; // how much of a close-up the word joins in
   const WORD_FONT = '"Marcellus",Optima,Georgia,serif';
 
   const vertexShader = /* glsl */ `
@@ -84,7 +85,7 @@
       size = Math.min(sizeToFit(width - padding * 1.2), height * (small ? 0.42 : 0.74));
       baseline = small
         ? height * 0.13 + size * 0.72
-        : Math.max(height * 0.36 + size * 0.34, 88 + size * 0.7);
+        : Math.max(height * 0.36 + size * 0.34, 64 + size * 0.7);
     }
 
     setFontSize(size);
@@ -114,8 +115,18 @@
       new THREE.PlaneGeometry(1, 1),
       new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthWrite: false }),
     );
-    mesh.position.z = DEPTH;
     mesh.renderOrder = -10;
+
+    const size = { width: 1, height: 1 }; // what fills the view from the usual distance
+
+    /** Travels with the camera, so the whole word stays readable during a close-up. */
+    function follow({ position }) {
+      const closer = 1 - position.z / CAMERA_DISTANCE;
+      const scale =
+        ((position.z - DEPTH) / (CAMERA_DISTANCE - DEPTH)) * (1 + CLOSE_UP_GROWTH * closer);
+      mesh.position.set(position.x, position.y, DEPTH);
+      mesh.scale.set(size.width * scale, size.height * scale, 1);
+    }
 
     return {
       mesh,
@@ -124,15 +135,16 @@
       /** Fills the view and redraws the words at the new size. */
       resize(view, pixelRatio) {
         const aspect = view.width / view.height;
-        const height = 2 * halfHeightAt(CAMERA_DISTANCE - DEPTH);
-        mesh.scale.set(height * aspect, height, 1);
+        size.height = 2 * halfHeightAt(CAMERA_DISTANCE - DEPTH);
+        size.width = size.height * aspect;
         uniforms.aspect.value = aspect;
         looks.forEach((look, index) => {
           drawWord(textures[index], look.title, index === 0, view, pixelRatio);
         });
       },
 
-      update({ from, to, progress }, time, shadow) {
+      update({ from, to, progress }, time, camera, shadow) {
+        follow(camera);
         uniforms.wordFrom.value = textures[from];
         uniforms.wordTo.value = textures[to];
         uniforms.backgroundFrom.value.set(looks[from].background);

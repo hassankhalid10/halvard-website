@@ -47,7 +47,7 @@
       word: '#ecd3b1',
       liquid: '#f08a2a',
       ink: '#fbf1e2',
-      level: -0.1,
+      level: -0.04,
       glow: 0.2,
     },
     {
@@ -56,7 +56,7 @@
       word: '#a98a50',
       liquid: '#cf7420',
       ink: '#f1ebdf',
-      level: -0.52,
+      level: -0.6,
       glow: 0.3,
     },
   ];
@@ -178,6 +178,24 @@
     switcher.onSwap = () => {};
   }
 
+  /**
+   * Resolves when the opening has played (the animations are in story.css). Heavy 3D work
+   * waits for it, so the light moves smoothly. Scrolling ends the opening at once.
+   */
+  function openingPlayed() {
+    const animations = stage
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.effect.getComputedTiming().endTime !== Infinity);
+    const skip = () => {
+      if (readScroll() > 0.02) animations.forEach((animation) => animation.finish());
+    };
+    addEventListener('scroll', skip, { passive: true });
+    skip();
+    return Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      removeEventListener('scroll', skip);
+    });
+  }
+
   /** Resolves once the page itself has loaded, so 3D never delays it. */
   const pageLoaded = () =>
     new Promise((resolve) => {
@@ -197,10 +215,12 @@
   }
 
   async function startScene() {
+    const opening = openingPlayed();
     await pageLoaded();
     window.HalvardScene = {}; // shared by the scene scripts
     await loadScript('vendor/three.js');
     await Promise.all(SCENE_SCRIPTS.map(loadScript));
+    await opening;
     await window.HalvardScene.createScene({
       stage,
       canvas: document.getElementById('gl'),

@@ -64,6 +64,66 @@
     top: calc(43.5cqh - 1.73 * var(--unit));
   }
 }
+
+/*
+ * The opening, about 2 seconds: light sweeps across the glass, the word spreads out
+ * from behind the bottle, then the text rises. js/story.js starts 3D after it.
+ */
+.still {
+  animation: wake 1.5s ease-out backwards;
+}
+.shine {
+  opacity: 0;
+  filter: brightness(2.6) saturate(0.7);
+  -webkit-mask: linear-gradient(105deg, transparent 42%, #000 50%, transparent 58%) 100% 0 / 300% 100%;
+  mask: linear-gradient(105deg, transparent 42%, #000 50%, transparent 58%) 100% 0 / 300% 100%;
+  animation: sweep 1.4s cubic-bezier(0.45, 0, 0.3, 1) 0.1s backwards;
+}
+.word {
+  animation: spread 1.1s var(--ease) 0.75s backwards;
+}
+.intro :is(h1, p, .btn) {
+  animation: rise 0.8s var(--ease) var(--wait, 0.9s) backwards;
+}
+.intro h1 + p {
+  --wait: 1s;
+}
+.intro .btn {
+  --wait: 1.1s;
+}
+@keyframes wake {
+  from {
+    filter: brightness(0.16);
+  }
+}
+@keyframes sweep {
+  from {
+    opacity: 1;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    opacity: 1;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+@keyframes spread {
+  from {
+    opacity: 0;
+    clip-path: inset(-10% 42%);
+  }
+  to {
+    clip-path: inset(-10% 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
 .panel {
   position: absolute;
   z-index: 2;
@@ -129,7 +189,9 @@
   font-size: 16px;
   line-height: 1.35;
   background: linear-gradient(var(--brass), var(--brass)) 0 0 / 1px 100% no-repeat;
-  animation: cue 2.8s var(--ease) infinite;
+  animation:
+    rise 0.8s var(--ease) 1.2s backwards,
+    cue 2.8s var(--ease) infinite;
 }
 /* The line beside the scroll hint runs downwards. */
 @keyframes cue {

@@ -31,9 +31,28 @@
   const SMALL_PLACEMENTS = [
     { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
     { x: 0.2, y: 0.06, tilt: 0.1, scale: 1.12 },
-    { x: -0.16, y: 0.06, tilt: -0.1, scale: 1.12 },
+    { x: -0.16, y: 0.06, tilt: -0.06, scale: 1.12 },
     { x: 0.18, y: 0.06, tilt: 0.08, scale: 1.12 },
     { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
+  ];
+
+  /**
+   * Close-ups: the camera moves in while an hour is on screen, and back out before the
+   * bottle crosses over. `focus` is a point on the bottle, in its own units, and
+   * `screen` is where that point ends up, from -1 to 1. One per room.
+   */
+  const CLOSE_UPS = [
+    null,
+    { focus: [0, 1.3], screen: [0.46, 0.3], distance: 6.4 }, // the cap
+    { focus: [0, -0.1], screen: [-0.44, 0], distance: 6.1 }, // the label
+    { focus: [0, -0.4], screen: [0.44, -0.12], distance: 6.1 }, // the last of the perfume
+  ];
+  // The text sits below the bottle here, so the camera moves in less and keeps the base above it.
+  const SMALL_CLOSE_UPS = [
+    null,
+    { focus: [0, -1.2], screen: [0.12, -0.24], distance: 8.1 },
+    { focus: [0, -1.2], screen: [-0.1, -0.24], distance: 8.1 },
+    { focus: [0, -1.2], screen: [0.12, -0.24], distance: 8.1 },
   ];
 
   /** Moves a value towards its target at a speed that doesn't depend on frame rate. */
@@ -164,14 +183,19 @@
 
     /* ---------- Pointer parallax ---------- */
 
-    const pointer = { x: 0, y: 0 };
+    const pointer = { x: 0, y: 0, over: false };
     const parallax = { x: 0, y: 0 };
+    const glint = { x: 0, y: 0, strength: 0 }; // the light that follows the pointer
 
     // The perfumes sit over the stage, so listen on what holds them both.
     stage.parentElement.addEventListener('pointermove', (event) => {
       if (event.pointerType === 'touch') return;
       pointer.x = (event.clientX / view.width) * 2 - 1;
       pointer.y = (event.clientY / view.height) * 2 - 1;
+      pointer.over = true;
+    });
+    stage.parentElement.addEventListener('pointerleave', () => {
+      pointer.over = false;
     });
 
     /* ---------- Drawing ---------- */
@@ -208,6 +232,36 @@
       return { x, y, scale, tilt };
     }
 
+    /** Moves the camera in on the bottle and out again as each hour passes. */
+    function placeCamera(placed, still) {
+      const room = Math.round(position);
+      const closeUp = (view.small ? SMALL_CLOSE_UPS : CLOSE_UPS)[room];
+      camera.position.set(0, 0, CAMERA_DISTANCE);
+      if (!closeUp || still) return;
+
+      const offset = position - room;
+      const amount = smoothstep(offset, -0.42, 0.2) * (1 - smoothstep(offset, 0.2, 0.5));
+      const distance = lerp(CAMERA_DISTANCE, closeUp.distance, amount);
+      const halfHeight = halfHeightAt(distance);
+      const aim = (axis, centre, halfSize) =>
+        (centre + closeUp.focus[axis] * placed.scale - closeUp.screen[axis] * halfSize) * amount;
+      camera.position.set(
+        aim(0, placed.x, halfHeight * camera.aspect),
+        aim(1, placed.y, halfHeight),
+        distance,
+      );
+    }
+
+    /** Moves the light on the glass towards the pointer, and fades it out when the pointer leaves. */
+    function moveGlint(still, delta) {
+      const halfHeight = halfHeightAt(camera.position.z);
+      glint.x = ease(glint.x, pointer.x * halfHeight * camera.aspect, 6, delta);
+      glint.y = ease(glint.y, -pointer.y * halfHeight, 6, delta);
+      glint.strength = ease(glint.strength, pointer.over && !still ? 1 : 0, 3, delta);
+      bottle.setGlint(glint);
+      keyLight.position.x = -4 + parallax.x * 4;
+    }
+
     const nextLight = new THREE.Color();
 
     function setLight({ from, to, parts }) {
@@ -241,12 +295,16 @@
       slosh = ease(slosh, still ? 0 : push, 3, delta);
 
       const placed = placeBottle(transition, frame);
+      placeCamera(placed, still);
+      moveGlint(still, delta);
       // The surface stays level while the bottle tilts around it.
       bottle.update(transition, slosh - Math.tan(placed.tilt));
-      backdrop.update(transition, time, {
-        x: 0.5 + (placed.x * 0.72 + 0.12) / (2 * halfWidth),
-        y: 0.5 + (placed.y * 0.8 - 0.2) / (2 * halfHeight),
-        radius: (1.38 * placed.scale) / (2 * halfHeight),
+      const { x, y, z } = camera.position;
+      const viewHeight = 2 * halfHeightAt(z);
+      backdrop.update(transition, time, camera, {
+        x: 0.5 + ((placed.x - x) * 0.72 + 0.12) / (viewHeight * camera.aspect),
+        y: 0.5 + ((placed.y - y) * 0.8 - 0.2) / viewHeight,
+        radius: (1.38 * placed.scale) / viewHeight,
       });
       ingredients.update(transition, frame);
       setLight(transition);

@@ -9,7 +9,7 @@
   const EMPTY = -0.96; // liquid level below which nothing is drawn
 
   // Transparent layers, drawn from the inside out.
-  const ORDER = { glass: 1, liquid: 2, surface: 3, label: 5, reflections: 6 };
+  const ORDER = { glass: 1, liquid: 2, surface: 3, reflections: 5, label: 6 };
 
   /* ---------- Glass and liquid ---------- */
 
@@ -52,7 +52,10 @@
 
   /* ---------- Reflections ---------- */
 
-  /** Softbox reflections, and the dark rim that keeps glass readable on a bright background. */
+  /**
+   * Softbox reflections, the dark rim that keeps glass readable on a bright background,
+   * and a light that follows the pointer.
+   */
   function createReflections(geometry) {
     const material = new THREE.ShaderMaterial({
       transparent: true,
@@ -64,11 +67,14 @@
       uniforms: {
         rimColor: { value: new THREE.Color('#8d9697') },
         lightColor: { value: new THREE.Color('#fff') },
+        glint: { value: new THREE.Vector3() }, // x and y as the camera sees them, strength
       },
       vertexShader: /* glsl */ `
       varying vec3 vSurfaceNormal, vView;
+      varying float vFlat; // 1 on the flat front and back
 
       void main() {
+        vFlat = smoothstep(.93, 1., abs(normal.z));
         vec4 viewPosition = modelViewMatrix * vec4(position, 1.);
         vSurfaceNormal = normalMatrix * normal;
         vView = -viewPosition.xyz;
@@ -77,7 +83,8 @@
     `,
       fragmentShader: /* glsl */ `
       varying vec3 vSurfaceNormal, vView;
-      uniform vec3 rimColor, lightColor;
+      varying float vFlat;
+      uniform vec3 rimColor, lightColor, glint;
 
       float softbox(vec2 point, vec2 center, vec2 halfSize, float blur) {
         vec2 outside = abs(point - center) - halfSize;
@@ -94,6 +101,15 @@
         float light = softbox(point, vec2(-.52, .2), vec2(.085, .34), .012) * .85
           + softbox(point, vec2(.58, .02), vec2(.03, .3), .012) * .55
           + softbox(point, vec2(.05, .66), vec2(.3, .05), .02) * .6;
+        // A softbox would cover the whole front for a moment as the bottle turns.
+        light *= 1. - .75 * vFlat;
+
+        // Near the pointer the edges light up, and a soft streak crosses the front.
+        vec2 fromGlint = -vView.xy - glint.xy;
+        float near = exp(-dot(fromGlint, fromGlint) * 1.6) * glint.z;
+        float streak = exp(-pow((fromGlint.x + fromGlint.y * .35) * 5., 2.));
+        light += near * (streak * .13 + smoothstep(.03, .5, fresnel) * .9);
+
         float rim = smoothstep(.1, .8, fresnel) * .42;
 
         gl_FragColor = vec4(rimColor * rim + lightColor * light, clamp(rim + light * .6, 0., 1.));
@@ -123,7 +139,8 @@
     context.scale(1, 1 / stretch);
     context.fillStyle = '#fff';
 
-    const nameY = (name ? 520 : 560) * stretch;
+    // The name sits between the levels of 9 pm and 1 am, so the liquid never rests across it.
+    const nameY = (name ? 520 : 610) * stretch;
     const centre = name ? LABEL_SIZE / 2 : 437;
     context.textAlign = 'center';
     context.letterSpacing = '14px';
@@ -136,7 +153,7 @@
       context.font = '400 56px "Marcellus",Georgia,serif';
       context.fillText(name, centre, nameY + 82);
     } else {
-      context.fillText('Eau de parfum, 50 ml', centre - 7, nameY + 56);
+      context.fillText('Eau de parfum, 50 ml', centre - 7, nameY + 50);
     }
 
     const middle = LABEL_SIZE / 2;
@@ -145,8 +162,8 @@
     for (const { title, level } of marks) {
       const height = (level * LIQUID.height + LIQUID.lift) / GLASS.height;
       const y = (middle - height * middle) * stretch;
-      context.fillRect(742, y - 2, 44, 4);
-      context.fillText(title.toLowerCase(), 796, y + 10);
+      context.fillRect(764, y - 2, 96, 4);
+      context.fillText(title.toLowerCase(), 766, y - 14);
     }
 
     const texture = new THREE.CanvasTexture(canvas);
@@ -293,6 +310,11 @@
     return {
       group,
       labels: [...new Set(labels)],
+
+      /** Puts the light that follows the pointer at a point in front of the camera. */
+      setGlint({ x, y, strength }) {
+        reflections.material.uniforms.glint.value.set(x, y, strength);
+      },
 
       /**
        * Sets the liquid and the materials for a transition.
