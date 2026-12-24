@@ -1,6 +1,6 @@
 # Halvard redesign plan
 
-**Status:** steps 1 and 2 are built and tested. Step 3 is waiting for approval.
+**Status:** steps 1 to 3 are built and tested. Step 4 is waiting for approval.
 
 ## Goal
 
@@ -151,6 +151,16 @@ These texts appear in the [perfume switcher](#perfume-switcher) and change with 
 | Result, Saddle & Smoke | Warm leather and tobacco, at their best around dinner. |
 | Result, Black Meridian | Starts quietly and grows deeper as the night goes on. |
 
+### The House
+
+| Part | New text |
+| --- | --- |
+| Heading, and menu link | The House |
+| Text | Halvard is an imagined perfume house with one simple idea. An evening has a beginning, a middle and an end. Your perfume should too. |
+| The cap | Ridged metal, like the crown of a good watch. |
+| The glass | Thick at the base, so it sits heavy in the hand. |
+| The perfume | Only three. Each one has its own part of the night. |
+
 ### Samples
 
 | Part | New text |
@@ -254,10 +264,21 @@ The bottle shape stays the same, so the three read as one collection. Black Meri
 
 ## Step 3: samples and footer
 
-- [ ] Present the samples as an open gift box with realistic vials
-- [ ] On mobile, put the vials before the instructions
-- [ ] Add a short "The House" section, clearly written for a fictional brand
-- [ ] Refine the footer and keep the large wordmark
+- [x] **Present the samples as an open gift box with realistic vials.** The lid opens as the box comes into view. Choosing a sample fills its vial and closes the cap.
+- [x] **On mobile, put the vials before the instructions**
+- [x] **Add a short "The House" section,** clearly written for a fictional brand, with three close-ups rendered from the 3D bottle
+- [x] **Refine the footer and keep the large wordmark.** It fills with amber when it comes into view.
+- [x] **Test and compare.** Ten screen sizes from 320 to 2560 px wide, plus keyboard, touch, reduced motion and the version without 3D.
+
+**Result**
+
+| Measure | Desktop | Mobile |
+| --- | --- | --- |
+| Performance score | 100 | 78 |
+| Accessibility score | 100 | 100 |
+| Page size on first load | 359 KB | 359 KB |
+
+The new images load only when the visitor scrolls near them.
 
 ## Step 4: final motion
 

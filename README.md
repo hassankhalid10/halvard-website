@@ -13,7 +13,8 @@ A landing page for Halvard, a concept perfume house for men. A 3D glass bottle d
 - **Menu.** Stays at the top, hides while you scroll down, and counts your samples.
 - **Perfume switcher.** One 3D bottle for three perfumes. Choosing one drains the bottle, turns it, and refills it with a new colour, cap, glass, label, light and set of ingredients. Works with tabs, arrows, arrow keys and swipes.
 - **Find your hour.** Drag a slider to a time of night. The sky darkens, the bottle empties and the page recommends a perfume, over a chart of how each one rises and fades.
-- **Sample order form.** Tap a vial to fill it. The total, the menu count and every "Add a sample" button on the page stay in sync.
+- **The House.** Close-ups of the cap, glass and perfume, uncovered as you scroll.
+- **Sample box.** A gift box opens to show three vials. Tap one to fill it and close its cap. The total, the menu count and every "Add a sample" button on the page stay in sync.
 - **Works without 3D.** If WebGL is unavailable, the page shows a still bottle with the same text and the same scroll story.
 - **Accessible.** Skip link, keyboard-operable controls, visible focus, live regions for results, and support for `prefers-reduced-motion`.
 - **Responsive.** Separate bottle placement and type sizes for small screens.
@@ -74,14 +75,16 @@ halvard-website/
 │   ├── story.css           Scrolling story at the top of the page
 │   ├── perfumes.css        Perfume switcher
 │   ├── finder.css          "Find your hour" slider and chart
-│   ├── samples.css         Sample order form
-│   └── footer.css          Footer
+│   ├── house.css           "The House" and its close-ups
+│   ├── samples.css         Sample box and order form
+│   └── footer.css          Footer, with the wordmark that fills
 ├── js/
 │   ├── perfumes.js         Names, texts and looks of the three perfumes
 │   ├── shop.js             Order form and sample buttons
 │   ├── switcher.js         Perfume switcher
 │   ├── finder.js           "Find your hour" slider, sky and chart
 │   ├── nav.js              Menu behaviour
+│   ├── reveal.js           Plays an entrance when a section comes into view
 │   ├── story.js            Stage for the story and perfumes, and the fallback without 3D
 │   └── scene/              3D scene, loaded by story.js in this order after Three.js
 │       ├── view.js             Shared camera constants
@@ -92,7 +95,7 @@ halvard-website/
 │       ├── ingredients.js      Orange peel, peppercorns, leaves and resin
 │       └── index.js            Renderer, camera, sizing and render loop
 ├── fonts/                  Self-hosted fonts and their licences
-├── images/                 Still bottles, full and empty, and the favicon
+├── images/                 Still bottles, sample vials, close-ups and the favicon
 ├── vendor/                 Three.js and its licence
 └── docs/                   Redesign plan and the screenshot used in this README
 ```
@@ -101,7 +104,7 @@ halvard-website/
 
 | To change | Edit |
 | --- | --- |
-| Perfume names, texts, notes, colours, glass and cap | `PERFUMES` in [js/perfumes.js](js/perfumes.js). The still images in `images/` don't change with it. |
+| Perfume names, texts, notes, colours, glass and cap | `PERFUMES` in [js/perfumes.js](js/perfumes.js). The bottles, vials and close-ups in `images/` don't change with it. |
 | Bottle price, sample price and currency | `BOTTLE_PRICE`, `SAMPLE_PRICE` and `CURRENCY` in [js/shop.js](js/shop.js) |
 | Which perfume is recommended for which hour | `perfumeForHour` in [js/finder.js](js/finder.js) |
 | Colours, liquid level and title of each hour in the story | `ROOMS` in [js/story.js](js/story.js) |
