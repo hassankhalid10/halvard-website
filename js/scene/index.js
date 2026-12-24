@@ -6,31 +6,34 @@
   const {
     createBackdrop,
     createBottle,
+    EMPTY,
     createIngredients,
     addStudioLighting,
     CAMERA_DISTANCE,
     FIELD_OF_VIEW,
     halfHeightAt,
   } = HalvardScene;
-  const { clamp, lerp } = THREE.MathUtils;
+  const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
   const SMALL_SCREEN = 900; // px, matches the breakpoint in story.css
   const FONT_TIMEOUT = 2500; // ms
   const FIRST_FRAME = 0.016; // seconds
   const MAX_FRAME = 0.05; // seconds
 
-  // Bottle placement per room. x and y are fractions of the visible half-width and half-height.
+  // Bottle placement per room, and then for the perfumes. x and y are fractions of the visible half-width and half-height.
   const PLACEMENTS = [
     { x: 0, y: -0.04, tilt: 0, scale: 1.06 },
     { x: 0.5, y: -0.1, tilt: 0.09, scale: 1 },
     { x: -0.46, y: -0.08, tilt: -0.08, scale: 1 },
     { x: 0.44, y: -0.1, tilt: 0.1, scale: 0.98 },
+    { x: 0, y: -0.04, tilt: 0, scale: 1.06 },
   ];
   const SMALL_PLACEMENTS = [
     { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
     { x: 0.2, y: 0.06, tilt: 0.1, scale: 1.12 },
     { x: -0.16, y: 0.06, tilt: -0.1, scale: 1.12 },
     { x: 0.18, y: 0.06, tilt: 0.08, scale: 1.12 },
+    { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
   ];
 
   /** Moves a value towards its target at a speed that doesn't depend on frame rate. */
@@ -63,7 +66,57 @@
     target.dispose();
   }
 
-  async function createScene({ stage, canvas, rooms, readScroll, updateRooms, onContextLost }) {
+  /**
+   * Turns a transition into what each part of the scene does.
+   *
+   * During the story everything follows the scroll. When the perfume is switched,
+   * the bottle drains, makes one turn, changes while it faces away, and refills.
+   */
+  function direct({ from, to, progress, switching }, looks, firstPerfume) {
+    const start = looks[from].level;
+    const end = looks[to].level;
+
+    if (!switching) {
+      const entersPerfumes = to >= firstPerfume;
+      return {
+        from,
+        to,
+        progress,
+        items: progress,
+        level: lerp(start, end, entersPerfumes ? smoothstep(progress, 0.4, 1) : progress),
+        tint: progress,
+        parts: smoothstep(progress, 0.44, 0.58),
+        turn: entersPerfumes
+          ? Math.PI * 2 * smoothstep(progress, 0, 1)
+          : Math.sin(progress * Math.PI) * 0.55,
+        push: 0,
+      };
+    }
+    return {
+      from,
+      to,
+      progress: smoothstep(progress, 0.12, 0.66),
+      items: smoothstep(progress, 0.2, 0.95),
+      level:
+        progress < 0.42
+          ? lerp(start, EMPTY - 0.02, smoothstep(progress, 0, 0.34))
+          : lerp(EMPTY - 0.02, end, smoothstep(progress, 0.48, 0.96)),
+      tint: progress < 0.42 ? 0 : 1,
+      parts: smoothstep(progress, 0.38, 0.47),
+      turn: Math.PI * 2 * smoothstep(progress, 0.04, 0.82),
+      push: Math.sin(progress * Math.PI * 4) * 0.2,
+    };
+  }
+
+  async function createScene({
+    stage,
+    canvas,
+    looks,
+    firstPerfume,
+    readScroll,
+    updateRooms,
+    onContextLost,
+  }) {
     await loadFonts();
 
     const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
@@ -80,10 +133,10 @@
     camera.position.z = CAMERA_DISTANCE;
 
     await pause();
-    addStudioLighting(renderer, scene);
+    const keyLight = addStudioLighting(renderer, scene);
     await pause();
-    const backdrop = createBackdrop(rooms);
-    const bottle = createBottle(rooms);
+    const backdrop = createBackdrop(looks);
+    const bottle = createBottle(looks, firstPerfume);
     await pause();
     const ingredients = createIngredients();
     scene.add(backdrop.mesh, bottle.group, ...ingredients.objects);
@@ -114,7 +167,8 @@
     const pointer = { x: 0, y: 0 };
     const parallax = { x: 0, y: 0 };
 
-    stage.addEventListener('pointermove', (event) => {
+    // The perfumes sit over the stage, so listen on what holds them both.
+    stage.parentElement.addEventListener('pointermove', (event) => {
       if (event.pointerType === 'touch') return;
       pointer.x = (event.clientX / view.width) * 2 - 1;
       pointer.y = (event.clientY / view.height) * 2 - 1;
@@ -127,9 +181,10 @@
     let startTime; // the idle motion starts from rest, in line with the still bottle
 
     /** Moves the bottle for a transition and returns where it ended up. */
-    function placeBottle({ from, to, progress }, { time, still, halfWidth, halfHeight }) {
+    function placeBottle({ from, to, progress, turn }, { time, still, halfWidth, halfHeight }) {
       const placements = view.small ? SMALL_PLACEMENTS : PLACEMENTS;
-      const between = (key) => lerp(placements[from][key], placements[to][key], progress);
+      const placeOf = (look) => placements[Math.min(look, firstPerfume)];
+      const between = (key) => lerp(placeOf(from)[key], placeOf(to)[key], progress);
 
       const fit = view.small
         ? Math.min(0.7, camera.aspect * 1.08)
@@ -138,7 +193,6 @@
       const side = between('x');
       const bob = still ? 0 : Math.sin(time * 0.8) * 0.035;
       const sway = still ? 0 : Math.sin(time * 0.55) * 0.018;
-      const turn = still ? 0 : Math.sin(progress * Math.PI) * 0.55;
 
       const x = side * halfWidth;
       const y = between('y') * halfHeight - 0.27 * scale + bob;
@@ -148,10 +202,20 @@
       bottle.group.position.set(x, y, 0);
       bottle.group.rotation.set(
         0.05 + parallax.y * 0.09,
-        parallax.x * 0.24 - side * 0.32 + turn,
+        parallax.x * 0.24 - side * 0.32 + (still ? 0 : turn),
         tilt,
       );
       return { x, y, scale, tilt };
+    }
+
+    const nextLight = new THREE.Color();
+
+    function setLight({ from, to, parts }) {
+      const start = looks[from];
+      const end = looks[to];
+      keyLight.color.set(start.light).lerp(nextLight.set(end.light), parts);
+      keyLight.intensity = lerp(start.lightPower, end.lightPower, parts);
+      scene.environmentIntensity = lerp(start.reflections, end.reflections, parts);
     }
 
     function drawFrame(now, delta) {
@@ -166,14 +230,14 @@
       const previous = position;
       position = still ? target : ease(position, target, 7, delta);
       if (Math.abs(position - target) < 1e-4) position = target;
-      const transition = updateRooms(position);
+      const transition = direct(updateRooms(position), looks, firstPerfume);
 
       parallax.x = ease(parallax.x, still ? 0 : pointer.x, 4, delta);
       parallax.y = ease(parallax.y, still ? 0 : pointer.y, 4, delta);
 
       // Scrolling quickly makes the liquid slosh.
       const velocity = (position - previous) / Math.max(delta, 0.001);
-      const push = clamp(velocity * 0.22, -0.28, 0.28) + Math.sin(time * 1.3) * 0.012;
+      const push = clamp(velocity * 0.22, -0.28, 0.28) + transition.push + Math.sin(time * 1.3) * 0.012;
       slosh = ease(slosh, still ? 0 : push, 3, delta);
 
       const placed = placeBottle(transition, frame);
@@ -185,6 +249,7 @@
         radius: (1.38 * placed.scale) / (2 * halfHeight),
       });
       ingredients.update(transition, frame);
+      setLight(transition);
 
       renderer.render(scene, camera);
     }
@@ -233,6 +298,11 @@
 
     await prepareShaders(renderer, scene, camera);
     resize();
+    // Send the words and labels to the graphics card now, so the first switch is smooth.
+    for (const texture of [...backdrop.textures, ...bottle.labels]) {
+      await pause();
+      renderer.initTexture(texture);
+    }
     drawFrame(performance.now(), FIRST_FRAME);
     sizeObserver.observe(stage);
     visibilityObserver.observe(stage);

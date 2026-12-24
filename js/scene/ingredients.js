@@ -132,7 +132,7 @@
   const hidden = (x, y, z) => [x, y, z, 0];
 
   /**
-   * Each path has one stop per room: [x, y, z, size].
+   * Each path has one stop per look, the four rooms and then the three perfumes: [x, y, z, size].
    * x and y are fractions of the visible half-width and half-height.
    */
   const createItems = () => [
@@ -143,12 +143,23 @@
         [-0.62, -0.02, 1.3, 1.35],
         hidden(-0.8, 1.6, 1),
         hidden(-0.8, 1.6, 1),
+        [-0.52, 0.42, 0.9, 1],
+        hidden(-0.9, 1.6, 1),
+        hidden(-0.9, 1.6, 1),
       ],
       rotation: [0.5, 0.2, 0.7],
     },
     {
       object: createPeppercorns(),
-      path: [[0.64, -0.3, 1, 1], [0.9, 0.44, 0.6, 1.2], hidden(1, 1.6, 0.5), hidden(1, 1.6, 0.5)],
+      path: [
+        [0.64, -0.3, 1, 1],
+        [0.9, 0.44, 0.6, 1.2],
+        hidden(1, 1.6, 0.5),
+        hidden(1, 1.6, 0.5),
+        [0.56, 0.42, 0.8, 1],
+        hidden(0.9, 1.6, 0.5),
+        [-0.56, 0.36, 0.8, 0.9],
+      ],
       rotation: [0.2, 0.4, 0],
     },
     {
@@ -158,12 +169,23 @@
         hidden(0.6, -1.5, 1),
         [0.3, 0.5, 1.2, 1.05],
         hidden(0.3, 1.6, 1),
+        hidden(0.7, 1.6, 1),
+        [0.52, 0.5, 1.1, 1],
+        hidden(0.7, 1.6, 1),
       ],
       rotation: [-0.5, 0.5, 0.6],
     },
     {
       object: createLeaf(),
-      path: [hidden(-1, -1.5, 0), hidden(-1, -1.5, 0), [-0.93, -0.5, 1, 1.25], hidden(-1, 1.6, 0)],
+      path: [
+        hidden(-1, -1.5, 0),
+        hidden(-1, -1.5, 0),
+        [-0.93, -0.5, 1, 1.25],
+        hidden(-1, 1.6, 0),
+        hidden(-0.8, 1.6, 0.5),
+        [-0.55, 0.34, 0.9, 1.05],
+        hidden(-0.8, 1.6, 0.5),
+      ],
       rotation: [-0.7, -0.3, -0.9],
     },
     {
@@ -173,6 +195,9 @@
         hidden(0, -1.6, -1),
         [0.02, -0.62, -1.4, 0.75],
         hidden(0, 1.6, -1),
+        hidden(-0.3, 1.6, -1),
+        [-0.27, 0.62, -1.2, 0.7],
+        hidden(-0.3, 1.6, -1),
       ],
       rotation: [0.8, 0.2, 1.8],
     },
@@ -183,6 +208,9 @@
         hidden(-0.5, -1.6, 1),
         hidden(-0.5, -1.6, 1),
         [-0.12, 0.58, 1.1, 1],
+        hidden(0.9, 1.6, 1),
+        hidden(0.9, 1.6, 1),
+        [0.58, 0.44, 1.1, 0.95],
       ],
       rotation: [0.3, 0.6, 0.1],
     },
@@ -193,6 +221,9 @@
         hidden(0.8, -1.6, 1),
         hidden(0.8, -1.6, 1),
         [0.9, -0.5, 1.3, 1.15],
+        hidden(0.4, 1.6, 0.6),
+        hidden(0.4, 1.6, 0.6),
+        [0.4, 0.7, 0.4, 0.8],
       ],
       rotation: [0.9, 0.1, 0.4],
     },
@@ -204,7 +235,7 @@
     return {
       objects: items.map((item) => item.object),
 
-      update({ from, to, progress }, { time, still, parallax, small, halfWidth, halfHeight }) {
+      update({ from, to, items: progress }, { time, still, parallax, small, halfWidth, halfHeight }) {
         items.forEach(({ object, path, rotation }, index) => {
           // Stagger the items slightly so they don't all move together.
           const eased = smoothstep(progress * 1.25 - (index % 3) * 0.1, 0, 1);

@@ -1,6 +1,10 @@
 #story {
   position: relative;
-  height: 460vh;
+}
+/* The distance scrolled during the story, on top of the first screen. */
+.track {
+  height: 330vh;
+  height: 330svh;
 }
 .stage {
   container-type: size;
@@ -10,6 +14,7 @@
   height: 100svh;
   overflow: hidden;
   background: var(--coal);
+  transition: background-color 0.6s;
 }
 #gl {
   position: absolute;
@@ -34,7 +39,7 @@
 }
 .word {
   --edge: clamp(20px, 4cqw, 64px);
-  --size: calc((100cqw - 2 * var(--edge)) / 4.376); /* width of HALVARD in ems */
+  --size: calc((100cqw - 2 * var(--edge)) / var(--ems, 4.376)); /* width of the word in ems */
   inset: calc(44cqh - 0.545 * var(--size)) 0 auto;
   font: 400 var(--size) / 1 var(--big);
   text-align: center;
@@ -51,7 +56,7 @@
 }
 @container (max-width: 900px) {
   .word {
-    --size: calc((100cqw - 1.6 * var(--edge)) / 4.376);
+    --size: calc((100cqw - 1.6 * var(--edge)) / var(--ems, 4.376));
     top: calc(12cqh - 0.095 * var(--size));
   }
   .still {

@@ -21,6 +21,7 @@
     return mesh;
   }
 
+  /** Lights the scene and returns the key light, which changes with each perfume. */
   function addStudioLighting(renderer, scene) {
     const studio = new THREE.Scene();
     const room = createBox('#4b5052', [0, 0, 0], [20, 20, 20]);
@@ -37,6 +38,7 @@
     const keyLight = new THREE.DirectionalLight('#fff', 2.2);
     keyLight.position.set(-4, 5, 6);
     scene.add(keyLight);
+    return keyLight;
   }
 
   Object.assign(HalvardScene, { addStudioLighting });

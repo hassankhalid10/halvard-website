@@ -1,11 +1,12 @@
 /* The bottle: glass, liquid, reflections, printed label and cap. */
 (() => {
   const { GLASS, LIQUID, createGlassGeometry, createLiquidGeometry } = HalvardScene;
-  const { lerp, smoothstep } = THREE.MathUtils;
+  const { lerp } = THREE.MathUtils;
 
   const CAP_RADIUS = 0.43;
   const CAP_RIDGES = 60;
   const LABEL_SIZE = 1024;
+  const EMPTY = -0.96; // liquid level below which nothing is drawn
 
   // Transparent layers, drawn from the inside out.
   const ORDER = { glass: 1, liquid: 2, surface: 3, label: 5, reflections: 6 };
@@ -60,7 +61,10 @@
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneMinusSrcAlphaFactor,
-      uniforms: { rimColor: { value: new THREE.Color('#8d9697') } },
+      uniforms: {
+        rimColor: { value: new THREE.Color('#8d9697') },
+        lightColor: { value: new THREE.Color('#fff') },
+      },
       vertexShader: /* glsl */ `
       varying vec3 vSurfaceNormal, vView;
 
@@ -73,7 +77,7 @@
     `,
       fragmentShader: /* glsl */ `
       varying vec3 vSurfaceNormal, vView;
-      uniform vec3 rimColor;
+      uniform vec3 rimColor, lightColor;
 
       float softbox(vec2 point, vec2 center, vec2 halfSize, float blur) {
         vec2 outside = abs(point - center) - halfSize;
@@ -92,7 +96,7 @@
           + softbox(point, vec2(.05, .66), vec2(.3, .05), .02) * .6;
         float rim = smoothstep(.1, .8, fresnel) * .42;
 
-        gl_FragColor = vec4(rimColor * rim + vec3(light), clamp(rim + light * .6, 0., 1.));
+        gl_FragColor = vec4(rimColor * rim + lightColor * light, clamp(rim + light * .6, 0., 1.));
         #include <colorspace_fragment>
       }
     `,
@@ -104,8 +108,11 @@
 
   /* ---------- Label ---------- */
 
-  /** Prints the name, and a mark for each hour at the level the liquid has reached by then. */
-  function createLabelTexture(rooms) {
+  /**
+   * Prints the label. During the story it has a mark for each hour, at the level the
+   * liquid has reached by then. Each perfume has its name there instead.
+   */
+  function createLabelTexture({ marks = [], name = '' }) {
     const canvas = document.createElement('canvas');
     canvas.width = LABEL_SIZE;
     canvas.height = LABEL_SIZE;
@@ -116,19 +123,26 @@
     context.scale(1, 1 / stretch);
     context.fillStyle = '#fff';
 
-    const nameY = 560 * stretch;
+    const nameY = (name ? 520 : 560) * stretch;
+    const centre = name ? LABEL_SIZE / 2 : 437;
     context.textAlign = 'center';
     context.letterSpacing = '14px';
     context.font = '400 92px "Marcellus",Georgia,serif';
-    context.fillText('HALVARD', 437, nameY);
+    context.fillText('HALVARD', centre + (name ? 7 : 0), nameY);
     context.letterSpacing = '1px';
     context.font = '500 32px "Instrument Sans",Arial';
-    context.fillText('Eau de parfum, 50 ml', 430, nameY + 56);
+    if (name) {
+      context.fillText('Eau de parfum, 50 ml', centre, nameY + 142);
+      context.font = '400 56px "Marcellus",Georgia,serif';
+      context.fillText(name, centre, nameY + 82);
+    } else {
+      context.fillText('Eau de parfum, 50 ml', centre - 7, nameY + 56);
+    }
 
     const middle = LABEL_SIZE / 2;
     context.textAlign = 'left';
     context.font = '500 29px "Instrument Sans",Arial';
-    for (const { title, level } of rooms.slice(1)) {
+    for (const { title, level } of marks) {
       const height = (level * LIQUID.height + LIQUID.lift) / GLASS.height;
       const y = (middle - height * middle) * stretch;
       context.fillRect(742, y - 2, 44, 4);
@@ -140,11 +154,11 @@
     return texture;
   }
 
-  function createLabel(rooms) {
+  function createLabel(texture) {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(GLASS.width * 2, GLASS.height * 2),
       new THREE.MeshBasicMaterial({
-        alphaMap: createLabelTexture(rooms),
+        alphaMap: texture,
         transparent: true,
         depthWrite: false,
       }),
@@ -182,15 +196,15 @@
   }
 
   /** Knurled steel over a brass ring. */
-  function createCap() {
+  function createCap({ cap, ring: ringColor }) {
     const steel = new THREE.MeshStandardMaterial({
-      color: '#8f9698',
+      color: cap,
       metalness: 1,
       roughness: 0.26,
       envMapIntensity: 1.5,
     });
     const brass = new THREE.MeshStandardMaterial({
-      color: '#c99a48',
+      color: ringColor,
       metalness: 1,
       roughness: 0.2,
       envMapIntensity: 1.4,
@@ -218,17 +232,21 @@
       [0.3, 1.29],
     ];
 
-    return [
-      createKnurledBand(steel),
-      lathe(top, 96, steel),
-      lathe(ring, 96, brass),
-      lathe(neck, 64, steel),
-    ];
+    return {
+      steel,
+      brass,
+      meshes: [
+        createKnurledBand(steel),
+        lathe(top, 96, steel),
+        lathe(ring, 96, brass),
+        lathe(neck, 64, steel),
+      ],
+    };
   }
 
   /* ---------- Assembly ---------- */
 
-  function createBottle(rooms) {
+  function createBottle(looks, firstPerfume) {
     const glassGeometry = createGlassGeometry();
     const liquid = createLiquidGeometry();
 
@@ -245,43 +263,66 @@
     const liquidSurface = new THREE.Mesh(liquid.surface, surfaceMaterial);
     liquidSurface.renderOrder = ORDER.surface;
 
-    const label = createLabel(rooms);
+    const storyLabel = createLabelTexture({ marks: looks.slice(1, firstPerfume) });
+    const labels = looks.map((look, index) =>
+      index < firstPerfume ? storyLabel : createLabelTexture({ name: look.label }),
+    );
+    const label = createLabel(storyLabel);
+
+    const glass = createGlass(glassGeometry);
+    const reflections = createReflections(glassGeometry);
+    const cap = createCap(looks[0]);
 
     const group = new THREE.Group();
     group.add(
-      createGlass(glassGeometry),
+      glass,
       liquidBody,
       liquidSurface,
-      createReflections(glassGeometry),
+      reflections,
       label,
-      ...createCap(),
+      ...cap.meshes,
     );
 
     const liquidColor = new THREE.Color();
     const nextColor = new THREE.Color();
     const white = new THREE.Color('#fff');
 
+    const mix = (target, start, end, amount) =>
+      target.set(start).lerp(nextColor.set(end), amount);
+
     return {
       group,
+      labels: [...new Set(labels)],
 
-      /** Sets the liquid level, its surface slope and the colours for a transition. */
-      update({ from, to, progress }, slope) {
-        const start = rooms[from];
-        const end = rooms[to];
+      /**
+       * Sets the liquid and the materials for a transition.
+       * `level` is the liquid height, `tint` moves its colour from one look to the
+       * next, and `parts` does the same for the glass, cap and label.
+       */
+      update({ from, to, level, tint, parts }, slope) {
+        const start = looks[from];
+        const end = looks[to];
 
-        liquid.fill(lerp(start.level, end.level, progress), slope);
+        const hasLiquid = level > EMPTY;
+        liquidBody.visible = hasLiquid;
+        liquidSurface.visible = hasLiquid;
+        if (hasLiquid) liquid.fill(level, slope);
 
-        liquidColor.set(start.liquid).lerp(nextColor.set(end.liquid), progress);
+        mix(liquidColor, start.liquid, end.liquid, tint);
         liquidMaterial.attenuationColor.copy(liquidColor);
         liquidMaterial.emissive.copy(liquidColor);
-        liquidMaterial.emissiveIntensity = lerp(start.glow, end.glow, progress);
+        liquidMaterial.emissiveIntensity = lerp(start.glow, end.glow, tint);
         surfaceMaterial.color.copy(liquidColor).lerp(white, 0.12);
 
-        const inkProgress = smoothstep(progress, 0.45, 0.6);
-        label.material.color.set(start.ink).lerp(nextColor.set(end.ink), inkProgress);
+        mix(glass.material.color, start.glass, end.glass, parts);
+        mix(cap.steel.color, start.cap, end.cap, parts);
+        mix(cap.brass.color, start.ring, end.ring, parts);
+        mix(reflections.material.uniforms.lightColor.value, start.light, end.light, parts);
+        mix(label.material.color, start.ink, end.ink, parts);
+        label.material.alphaMap = labels[parts > 0.5 ? to : from];
       },
     };
   }
 
-  Object.assign(HalvardScene, { createBottle });
+  Object.assign(HalvardScene, { createBottle, EMPTY });
 })();

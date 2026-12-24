@@ -1,5 +1,5 @@
 /*
- * The scrolling story at the top of the page.
+ * The stage at the top of the page: the scrolling story, then the perfumes.
  *
  * This script moves the text panels, then tries to load the 3D scene. If a script
  * fails to load or WebGL is unavailable, the page keeps the still bottle and the
@@ -9,6 +9,18 @@
  * index.html is opened straight from disk.
  */
 (() => {
+  const { PERFUMES, smoothstep, switcher } = Halvard;
+
+  // How the bottle is made during the story. Each perfume has its own version.
+  const STORY_BOTTLE = {
+    glass: '#ffffff',
+    cap: '#8f9698',
+    ring: '#c99a48',
+    light: '#ffffff',
+    lightPower: 2.2,
+    reflections: 1,
+  };
+
   // One room per hour. `level` is the liquid height in the bottle, from -1 to 1.
   const ROOMS = [
     {
@@ -50,6 +62,19 @@
   ];
   const LAST_ROOM = ROOMS.length - 1;
 
+  // Every look the stage can have: the rooms of the story, then the perfumes.
+  const LOOKS = [
+    ...ROOMS.map((room) => ({ ...STORY_BOTTLE, ...room })),
+    ...PERFUMES.map(({ name, background, look }) => ({
+      ...look,
+      title: name.toUpperCase(),
+      label: name,
+      background,
+      level: ROOMS[0].level,
+    })),
+  ];
+  const FIRST_PERFUME = ROOMS.length;
+
   // Loaded in this order, after Three.js: each file uses the ones before it.
   const SCENE_SCRIPTS = [
     'js/scene/view.js',
@@ -63,49 +88,77 @@
 
   const story = document.getElementById('story');
   const stage = document.getElementById('stage');
-  const word = stage.querySelector('.word');
+  const perfumes = document.getElementById('perfumes');
+  const word = document.getElementById('word');
+  const still = stage.querySelector('.still');
   const panels = [...stage.querySelectorAll('.panel')];
 
-  const clamp01 = (value) => Math.min(1, Math.max(0, value));
-  const smoothstep = (value, start, end) => {
-    const t = clamp01((value - start) / (end - start));
-    return t * t * (3 - 2 * t);
-  };
-
-  /** Scroll position within the story, from 0 (first room) to 3 (last room). */
+  /** Scroll position: 0 to 3 for the rooms of the story, 4 when the perfumes are in place. */
   function readScroll() {
-    const { top, height } = story.getBoundingClientRect();
-    return clamp01(-top / (height - innerHeight)) * LAST_ROOM;
+    const start = story.getBoundingClientRect().top;
+    const distance = perfumes.getBoundingClientRect().top - start;
+    return Math.min(1, Math.max(0, -start / distance)) * ROOMS.length;
   }
 
-  let paintedRoom = -1;
+  let paintedLook = -1;
+
+  /** Without 3D, the page itself shows the look: background, word and still image. */
+  function paintLook(index) {
+    if (index === paintedLook) return;
+    paintedLook = index;
+    const look = LOOKS[index];
+    const perfume = PERFUMES[index - FIRST_PERFUME];
+    const text = perfume ? look.title : ROOMS[0].title;
+
+    stage.style.background = look.background;
+    word.style.color = look.word;
+    if (word.textContent !== text) {
+      word.textContent = text;
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = '100px Marcellus, Optima, Georgia, serif';
+      word.style.setProperty('--ems', context.measureText(text).width / 100);
+    }
+    const source = `images/${perfume ? perfume.image : 'bottle'}.webp`;
+    if (still.getAttribute('src') !== source) still.src = source;
+  }
 
   /**
-   * Fades the text panels for a story position.
-   * With `flat` set it also paints the page, which the 3D backdrop does otherwise.
-   * Returns the room being left and the progress (0 to 1) towards the next one.
+   * Fades the text for a stage position and works out what the bottle is doing.
+   * With `flat` set it also paints the page, which the 3D scene does otherwise.
+   *
+   * Returns the look being left, the look being entered and the progress (0 to 1)
+   * between them. `switching` is true when that is a change of perfume.
    */
   function updateRooms(position, flat = false) {
-    const from = Math.min(LAST_ROOM - 1, Math.floor(position));
-    const to = from + 1;
+    const from = Math.min(LAST_ROOM, Math.floor(position));
     const progress = smoothstep(position - from, 0.22, 0.78);
+    const isLast = from === LAST_ROOM;
+    const to = isLast ? FIRST_PERFUME + switcher.current : from + 1;
 
     panels.forEach((panel, index) => {
       let opacity = 0;
       if (index === from) opacity = 1 - smoothstep(progress, 0.3, 0.55);
-      if (index === to) opacity = smoothstep(progress, 0.8, 1);
+      if (index === from + 1) opacity = smoothstep(progress, 0.8, 1);
       panel.style.opacity = opacity;
       panel.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
     });
 
-    const room = progress > 0.5 ? to : from;
-    if (flat && room !== paintedRoom) {
-      paintedRoom = room;
-      stage.style.background = ROOMS[room].background;
-      word.style.color = ROOMS[room].word;
-    }
+    const arrived = isLast ? smoothstep(progress, 0.7, 1) : 0;
+    perfumes.style.setProperty('--arrived', arrived);
+    perfumes.style.pointerEvents = arrived > 0.5 ? '' : 'none';
+    switcher.onStage = isLast && progress === 1;
 
-    return { from, to, progress };
+    if (flat) paintLook(progress > 0.5 ? to : from);
+
+    if (switcher.onStage && switcher.progress !== null) {
+      return {
+        from: FIRST_PERFUME + switcher.previous,
+        to,
+        progress: switcher.progress,
+        switching: true,
+      };
+    }
+    return { from, to, progress, switching: false };
   }
 
   const updateFlat = () => updateRooms(readScroll(), true);
@@ -115,12 +168,14 @@
     stage.classList.remove('on');
     addEventListener('scroll', updateFlat, { passive: true });
     addEventListener('resize', updateFlat);
+    switcher.onSwap = updateFlat;
     updateFlat();
   }
 
   function stopFlatMode() {
     removeEventListener('scroll', updateFlat);
     removeEventListener('resize', updateFlat);
+    switcher.onSwap = () => {};
   }
 
   /** Resolves once the page itself has loaded, so 3D never delays it. */
@@ -149,10 +204,14 @@
     await window.HalvardScene.createScene({
       stage,
       canvas: document.getElementById('gl'),
-      rooms: ROOMS,
+      looks: LOOKS,
+      firstPerfume: FIRST_PERFUME,
       readScroll,
       updateRooms,
-      onContextLost: startFlatMode,
+      onContextLost() {
+        paintedLook = -1;
+        startFlatMode();
+      },
     });
     stopFlatMode();
     stage.classList.add('on');

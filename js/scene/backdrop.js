@@ -1,4 +1,4 @@
-/* The backdrop: one giant word per room, and the wavy line that drains one room into the next. */
+/* The backdrop: one giant word per look, and the wavy line that drains one look into the next. */
 (() => {
   const { CAMERA_DISTANCE, halfHeightAt } = HalvardScene;
   const { clamp } = THREE.MathUtils;
@@ -23,7 +23,7 @@
   uniform float progress, time, aspect;
 
   void main() {
-    // The boundary between the rooms falls as progress goes from 0 to 1.
+    // The boundary between the looks falls as progress goes from 0 to 1.
     float line = 1.09 - 1.18 * progress
       + .022 * sin(vUv.x * aspect * 5. + time * 1.1)
       + .012 * sin(vUv.x * aspect * 11. - time * 1.7);
@@ -95,8 +95,8 @@
     texture.needsUpdate = true;
   }
 
-  function createBackdrop(rooms) {
-    const textures = rooms.map(createWordTexture);
+  function createBackdrop(looks) {
+    const textures = looks.map(createWordTexture);
     const uniforms = {
       wordFrom: { value: null },
       wordTo: { value: null },
@@ -119,6 +119,7 @@
 
     return {
       mesh,
+      textures,
 
       /** Fills the view and redraws the words at the new size. */
       resize(view, pixelRatio) {
@@ -126,18 +127,18 @@
         const height = 2 * halfHeightAt(CAMERA_DISTANCE - DEPTH);
         mesh.scale.set(height * aspect, height, 1);
         uniforms.aspect.value = aspect;
-        rooms.forEach((room, index) => {
-          drawWord(textures[index], room.title, index === 0, view, pixelRatio);
+        looks.forEach((look, index) => {
+          drawWord(textures[index], look.title, index === 0, view, pixelRatio);
         });
       },
 
       update({ from, to, progress }, time, shadow) {
         uniforms.wordFrom.value = textures[from];
         uniforms.wordTo.value = textures[to];
-        uniforms.backgroundFrom.value.set(rooms[from].background);
-        uniforms.backgroundTo.value.set(rooms[to].background);
-        uniforms.inkFrom.value.set(rooms[from].word);
-        uniforms.inkTo.value.set(rooms[to].word);
+        uniforms.backgroundFrom.value.set(looks[from].background);
+        uniforms.backgroundTo.value.set(looks[to].background);
+        uniforms.inkFrom.value.set(looks[from].word);
+        uniforms.inkTo.value.set(looks[to].word);
         uniforms.shadow.value.set(shadow.x, shadow.y, shadow.radius);
         uniforms.progress.value = progress;
         uniforms.time.value = time;

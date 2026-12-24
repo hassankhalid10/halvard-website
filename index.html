@@ -15,7 +15,10 @@
   <link rel="stylesheet" href="css/finder.css">
   <link rel="stylesheet" href="css/samples.css">
   <link rel="stylesheet" href="css/footer.css">
+  <script src="js/perfumes.js" defer></script>
   <script src="js/shop.js" defer></script>
+  <script src="js/switcher.js" defer></script>
+  <script src="js/finder.js" defer></script>
   <script src="js/nav.js" defer></script>
   <script src="js/story.js" defer></script>
 </head>
@@ -32,48 +35,85 @@
     <a class="bag" href="#samples">Samples (<span id="sampleCount">0</span>)</a>
   </nav>
 
-  <!-- Scrolling story: the still bottle shows at once, and the canvas fades in over it when 3D is ready -->
-  <header id="story">
-    <div class="stage" id="stage">
-      <p class="word" aria-hidden="true">HALVARD</p>
-      <img class="still" src="images/bottle.webp" width="959" height="1339" alt="" fetchpriority="high">
-      <canvas id="gl" aria-hidden="true"></canvas>
-
-      <div class="panel intro">
-        <div>
-          <h1>Perfume for men, made for the evening</h1>
-          <p>Three perfumes: one for arriving, one for dinner, one for late at night. Try them at home before you choose.</p>
-        </div>
-        <a class="btn" href="#samples">Try the samples</a>
-        <p class="cue">Scroll to see how a perfume changes through the night</p>
-      </div>
-      <div class="panel late">
-        <p class="hour">6 PM: First impression</p>
-        <h2>Fresh and sharp</h2>
-        <p>Citrus and black pepper. This is what people notice first, and it fades first too.</p>
-        <a class="more" href="#perfumes" data-open="vetiver">Strongest now: Cold Iron</a>
-      </div>
-      <div class="panel r late">
-        <p class="hour">9 PM: The heart</p>
-        <h2>Warm and close</h2>
-        <p>Leather and tobacco come through as the perfume warms on your skin.</p>
-        <a class="more" href="#perfumes" data-open="leather">Strongest now: Saddle &amp; Smoke</a>
-      </div>
-      <div class="panel late">
-        <p class="hour">1 AM: What lasts</p>
-        <h2>Deep and quiet</h2>
-        <p>Oud and amber stay close to your skin, long after the rest has faded.</p>
-        <a class="more" href="#perfumes" data-open="oud">Strongest now: Black Meridian</a>
-      </div>
-    </div>
-  </header>
-
   <main>
-    <section id="perfumes" aria-labelledby="perfumesTitle">
-      <h2 id="perfumesTitle">Three perfumes for one evening</h2>
-      <!-- Filled in by js/shop.js -->
-      <div id="perfumeList"></div>
-    </section>
+    <div id="story">
+      <!-- One stage for the story and the perfumes: it stays pinned while the page scrolls over it.
+           The still bottle shows at once, and the canvas fades in over it when 3D is ready. -->
+      <header class="stage" id="stage">
+        <p class="word" id="word" aria-hidden="true">HALVARD</p>
+        <img class="still" src="images/bottle.webp" width="959" height="1339" alt="" fetchpriority="high">
+        <canvas id="gl" aria-hidden="true"></canvas>
+
+        <div class="panel intro">
+          <div>
+            <h1>Perfume for men, made for the evening</h1>
+            <p>Three perfumes: one for arriving, one for dinner, one for late at night. Try them at home before you choose.</p>
+          </div>
+          <a class="btn" href="#samples">Try the samples</a>
+          <p class="cue">Scroll to see how a perfume changes through the night</p>
+        </div>
+        <div class="panel late">
+          <p class="hour">6 PM: First impression</p>
+          <h2>Fresh and sharp</h2>
+          <p>Citrus and black pepper. This is what people notice first, and it fades first too.</p>
+          <a class="more" href="#perfumes" data-open="vetiver">Strongest now: Cold Iron</a>
+        </div>
+        <div class="panel r late">
+          <p class="hour">9 PM: The heart</p>
+          <h2>Warm and close</h2>
+          <p>Leather and tobacco come through as the perfume warms on your skin.</p>
+          <a class="more" href="#perfumes" data-open="leather">Strongest now: Saddle &amp; Smoke</a>
+        </div>
+        <div class="panel late">
+          <p class="hour">1 AM: What lasts</p>
+          <h2>Deep and quiet</h2>
+          <p>Oud and amber stay close to your skin, long after the rest has faded.</p>
+          <a class="more" href="#perfumes" data-open="oud">Strongest now: Black Meridian</a>
+        </div>
+      </header>
+      <div class="track"></div>
+
+      <section id="perfumes" aria-labelledby="perfumesTitle">
+        <div class="first-screen">
+          <h2 id="perfumesTitle">Three perfumes for one evening</h2>
+          <div class="sheet">
+            <div class="picker">
+              <button class="arrow" id="perfumePrevious" type="button" aria-label="Previous perfume">
+                <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M26 6H1M6 1 1 6l5 5"/></svg>
+              </button>
+              <div id="perfumeTabs" role="tablist" aria-label="Perfumes"></div>
+              <button class="arrow" id="perfumeNext" type="button" aria-label="Next perfume">
+                <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg>
+              </button>
+              <span id="perfumeCount" aria-hidden="true"></span>
+            </div>
+            <!-- Filled in by js/switcher.js -->
+            <div class="about swap" id="perfumePanel" role="tabpanel">
+              <h3 class="sr-only" id="perfumeName"></h3>
+              <p class="line" id="perfumeLine"></p>
+              <p class="story" id="perfumeStory"></p>
+            </div>
+            <div class="buy">
+              <button class="btn" type="button" id="perfumeAdd"></button>
+              <span id="perfumePrice"></span>
+            </div>
+          </div>
+        </div>
+        <div class="more">
+          <dl class="facts swap" style="--order:1">
+            <dt>Scent</dt><dd id="factScent"></dd>
+            <dt>Strength</dt><dd id="factStrength"></dd>
+            <dt>Good for</dt><dd id="factWear"></dd>
+          </dl>
+          <dl class="notes swap" style="--order:2">
+            <dt>First, 6 pm</dt><dd id="noteFirst"></dd>
+            <dt>Heart, 9 pm</dt><dd id="noteHeart"></dd>
+            <dt>Base, 1 am</dt><dd id="noteBase"></dd>
+          </dl>
+        </div>
+        <p class="sr-only" id="perfumeStatus" role="status"></p>
+      </section>
+    </div>
 
     <section id="yours">
       <div class="ask">
@@ -87,6 +127,7 @@
       </div>
       <div class="plot">
         <svg id="curves" role="img" aria-label="Illustration of how citrus, leather and oud rise and fade between 6 pm and 2 am"></svg>
+        <div id="flasks" aria-hidden="true"></div>
         <div class="dial">
           <output id="hourOut" for="hour"></output>
           <label for="hour">Drag to choose a time</label>

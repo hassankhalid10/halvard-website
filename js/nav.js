@@ -1,12 +1,12 @@
 /*
- * The menu: turns solid after the story, hides while scrolling down,
+ * The menu: turns solid once the page scrolls past the 3D stage, hides while scrolling down,
  * and opens as a panel on small screens.
  */
 (() => {
   const MIN_SCROLL = 8; // px, so small jitters don't toggle the menu
 
   const nav = document.getElementById('nav');
-  const story = document.getElementById('story');
+  const perfumes = document.getElementById('perfumes');
   const menuButton = document.getElementById('menuButton');
   let lastY = scrollY;
 
@@ -21,7 +21,7 @@
 
   function update() {
     const y = Math.max(0, scrollY);
-    nav.classList.toggle('solid', story.getBoundingClientRect().bottom <= nav.offsetHeight);
+    nav.classList.toggle('solid', perfumes.getBoundingClientRect().top < -MIN_SCROLL);
 
     if (Math.abs(y - lastY) < MIN_SCROLL) return;
     const keepVisible = y < innerHeight / 2 || isMenuOpen() || nav.matches(':focus-within');
