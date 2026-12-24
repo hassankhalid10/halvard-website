@@ -2,7 +2,7 @@
   position: relative;
   background: var(--steel);
   color: #121415;
-  padding-top: clamp(56px, 8vw, 120px);
+  padding-top: clamp(88px, 8vw, 120px);
   overflow: hidden;
 }
 .ask {

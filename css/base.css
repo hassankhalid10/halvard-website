@@ -12,6 +12,7 @@
   --big: "Marcellus", "Optima", "Palatino Linotype", Georgia, serif;
   --text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --pad: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * {
   box-sizing: border-box;

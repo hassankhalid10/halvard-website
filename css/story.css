@@ -3,6 +3,7 @@
   height: 460vh;
 }
 .stage {
+  container-type: size;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -16,55 +17,47 @@
   width: 100%;
   height: 100%;
   opacity: 0;
+  transition: opacity 0.9s ease;
 }
 .on #gl {
   opacity: 1;
 }
-nav {
+
+/*
+ * The word and the still bottle sit exactly where the 3D scene draws them, so the
+ * canvas can fade in over them without a jump. If you change PLACEMENTS in
+ * js/scene/index.js or drawWord in js/scene/backdrop.js, change these too.
+ */
+.word,
+.still {
   position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  display: flex;
-  justify-content: flex-end;
-  gap: clamp(18px, 3vw, 40px);
-  align-items: center;
-  padding: 22px var(--pad);
-}
-nav a {
-  font-weight: 500;
-  text-decoration: none;
-  padding: 10px 0;
-}
-nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .word {
-  position: absolute;
-  inset: 0;
-  font-size: 19.5vw;
+  --edge: clamp(20px, 4cqw, 64px);
+  --size: calc((100cqw - 2 * var(--edge)) / 4.376); /* width of HALVARD in ems */
+  inset: calc(44cqh - 0.545 * var(--size)) 0 auto;
+  font: 400 var(--size) / 1 var(--big);
+  text-align: center;
+  white-space: nowrap;
   color: #cfc6b6;
 }
-.word span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 30%;
-  text-align: center;
-  line-height: 1;
-}
-.on .word {
-  opacity: 0;
-}
-.flat {
-  position: absolute;
+.still {
+  --unit: calc(min(94cqh, 70cqw) * 0.2362); /* one unit of the 3D bottle, in pixels */
   left: 50%;
-  top: 50%;
-  height: 64vh;
-  transform: translate(-50%, -54%);
+  top: calc(52cqh - 1.73 * var(--unit));
+  width: calc(2.4 * var(--unit));
+  height: auto;
+  transform: translateX(-50%);
 }
-.on .flat {
-  display: none;
+@container (max-width: 900px) {
+  .word {
+    --size: calc((100cqw - 1.6 * var(--edge)) / 4.376);
+    top: calc(12cqh - 0.095 * var(--size));
+  }
+  .still {
+    --unit: calc(min(70cqh, 108cqw) * 0.2407);
+    top: calc(43.5cqh - 1.73 * var(--unit));
+  }
 }
 .panel {
   position: absolute;
@@ -77,39 +70,114 @@ nav a:hover {
   left: auto;
   right: var(--pad);
 }
-.panel h2 {
+.panel :is(h1, h2) {
   font-size: clamp(30px, 2.9vw, 42px);
+  line-height: 1.05;
   margin-bottom: 12px;
 }
 .panel p {
   font-size: 18px;
   line-height: 1.45;
 }
+.panel .hour {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
 .panel .btn {
   margin-top: 20px;
+}
+.panel .more {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 0;
+  font-weight: 500;
+  text-decoration-color: var(--brass);
+  text-underline-offset: 6px;
+}
+.panel .more:hover {
+  text-decoration-thickness: 2px;
+}
+/* The opening text: words and button on the left, the scroll hint on the right. */
+.panel.intro {
+  right: var(--pad);
+  width: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 390px) 210px;
+  justify-content: space-between;
+  align-items: end;
+  pointer-events: none;
+}
+.panel.intro > div {
+  grid-column: 1 / -1;
+  max-width: 390px;
+}
+.panel.intro h1 {
+  font-size: clamp(28px, 2.4vw, 36px);
+}
+.panel.intro .btn {
+  justify-self: start;
+  pointer-events: auto;
+}
+.panel .cue {
+  padding-left: 16px;
+  font-size: 16px;
+  line-height: 1.35;
+  background: linear-gradient(var(--brass), var(--brass)) 0 0 / 1px 100% no-repeat;
+  animation: cue 2.8s var(--ease) infinite;
+}
+/* The line beside the scroll hint runs downwards. */
+@keyframes cue {
+  0% {
+    background-size: 1px 0;
+  }
+  55%,
+  80% {
+    background-size: 1px 100%;
+    background-position: 0 0;
+  }
+  81% {
+    background-position: 0 100%;
+  }
+  100% {
+    background-size: 1px 0;
+    background-position: 0 100%;
+  }
 }
 .late {
   opacity: 0;
   visibility: hidden;
 }
 @media (max-width: 900px) {
-  nav {
-    justify-content: space-between;
-    padding-block: 12px;
-  }
-  .word span {
-    top: 11%;
-  }
-  .flat {
-    height: 46vh;
-    top: 42%;
-  }
   .panel p {
     font-size: 17px;
   }
 }
+@media (max-width: 520px) {
+  .panel.intro {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 20px;
+  }
+  .panel .cue {
+    font-size: 15px;
+  }
+}
+@media (max-width: 520px) and (max-height: 720px) {
+  .panel.intro {
+    bottom: 22px;
+  }
+  .panel.intro h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 350px), (max-width: 520px) and (max-height: 720px) {
+  .panel .cue {
+    display: none;
+  }
+}
 @media (max-height: 560px) {
-  .panel h2 {
+  .panel :is(h1, h2) {
     font-size: 26px;
   }
   .panel p {
@@ -119,5 +187,8 @@ nav a:hover {
   .panel .btn {
     margin-top: 10px;
     min-height: 44px;
+  }
+  .panel .cue {
+    display: none;
   }
 }

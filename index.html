@@ -3,65 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Halvard perfumes for men</title>
-  <meta name="description" content="Website for Halvard, a luxury perfume house for men. A heavy 3D glass bottle with a knurled steel cap drains from 6 pm to 1 am as you scroll, through graphite, vetiver green, cognac leather and black. Visitors pick an hour to find their perfume, then choose samples in an order form. Dark menswear fragrance landing page, cologne shop.">
+  <title>Halvard: evening perfume for men</title>
+  <meta name="description" content="Three evening perfumes for men: fresh, warm and dark. See how each one changes from 6 pm to 1 am, then choose your samples.">
+  <meta name="theme-color" content="#15181a">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/nav.css">
   <link rel="stylesheet" href="css/story.css">
   <link rel="stylesheet" href="css/perfumes.css">
   <link rel="stylesheet" href="css/finder.css">
   <link rel="stylesheet" href="css/samples.css">
   <link rel="stylesheet" href="css/footer.css">
   <script src="js/shop.js" defer></script>
+  <script src="js/nav.js" defer></script>
   <script src="js/story.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#perfumes">Skip to the perfumes</a>
 
-  <!-- Scrolling story: the canvas replaces the drawn bottle when WebGL is available -->
+  <nav class="nav" id="nav" aria-label="Main">
+    <a class="logo" href="#story">HALVARD</a>
+    <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#perfumes">Perfumes</a>
+      <a href="#yours">Find your hour</a>
+    </div>
+    <a class="bag" href="#samples">Samples (<span id="sampleCount">0</span>)</a>
+  </nav>
+
+  <!-- Scrolling story: the still bottle shows at once, and the canvas fades in over it when 3D is ready -->
   <header id="story">
     <div class="stage" id="stage">
-      <h1 class="word" aria-label="Halvard, perfumes for men"><span aria-hidden="true">HALVARD</span></h1>
-      <svg class="flat" viewBox="0 0 220 340" aria-hidden="true">
-        <rect x="68" y="8" width="84" height="74" rx="4" fill="#8b9192"/>
-        <rect x="68" y="82" width="84" height="8" fill="#c6a15b"/>
-        <rect x="10" y="92" width="200" height="240" rx="22" fill="#fff" fill-opacity=".14" stroke="#aeb4b3" stroke-width="2"/>
-        <path d="M28 180h164v114a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14z" fill="#b9762b"/>
-      </svg>
+      <p class="word" aria-hidden="true">HALVARD</p>
+      <img class="still" src="images/bottle.webp" width="959" height="1339" alt="" fetchpriority="high">
       <canvas id="gl" aria-hidden="true"></canvas>
 
-      <nav id="nav" aria-label="Main">
-        <a href="#perfumes">Perfumes</a>
-        <a href="#yours">Find your hour</a>
-        <a href="#samples">Samples</a>
-      </nav>
-
-      <div class="panel">
-        <p>Perfume for men, built to last the whole evening. Follow one bottle from six o’clock to one in the morning.</p>
-        <a class="btn" href="#samples">Choose your samples</a>
+      <div class="panel intro">
+        <div>
+          <h1>Perfume for men, made for the evening</h1>
+          <p>Three perfumes: one for arriving, one for dinner, one for late at night. Try them at home before you choose.</p>
+        </div>
+        <a class="btn" href="#samples">Try the samples</a>
+        <p class="cue">Scroll to see how a perfume changes through the night</p>
       </div>
       <div class="panel late">
-        <h2>A clean entrance</h2>
-        <p>Bergamot and black pepper arrive first, sharp as a pressed collar. They’re the lightest notes, so they’re gone within the hour.</p>
+        <p class="hour">6 PM: First impression</p>
+        <h2>Fresh and sharp</h2>
+        <p>Citrus and black pepper. This is what people notice first, and it fades first too.</p>
+        <a class="more" href="#perfumes" data-open="vetiver">Strongest now: Cold Iron</a>
       </div>
       <div class="panel r late">
-        <h2>The part people remember</h2>
-        <p>Leather and tobacco leaf come up as your skin warms. This is what the rest of the table notices.</p>
+        <p class="hour">9 PM: The heart</p>
+        <h2>Warm and close</h2>
+        <p>Leather and tobacco come through as the perfume warms on your skin.</p>
+        <a class="more" href="#perfumes" data-open="leather">Strongest now: Saddle &amp; Smoke</a>
       </div>
       <div class="panel late">
-        <h2>What stays on the coat</h2>
-        <p>Oud and amber resin barely move. They sit close to the skin, and they’re still there in the morning.</p>
+        <p class="hour">1 AM: What lasts</p>
+        <h2>Deep and quiet</h2>
+        <p>Oud and amber stay close to your skin, long after the rest has faded.</p>
+        <a class="more" href="#perfumes" data-open="oud">Strongest now: Black Meridian</a>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Filled in by js/shop.js -->
-    <section id="perfumes" aria-label="The perfumes"></section>
+    <section id="perfumes" aria-labelledby="perfumesTitle">
+      <h2 id="perfumesTitle">Three perfumes for one evening</h2>
+      <!-- Filled in by js/shop.js -->
+      <div id="perfumeList"></div>
+    </section>
 
     <section id="yours">
       <div class="ask">
-        <h2>What time do you want to be noticed?</h2>
+        <h2>When will you wear it?</h2>
         <div class="ans" aria-live="polite">
           <p id="aWhen"></p>
           <h3 id="aName"></h3>
@@ -73,7 +89,7 @@
         <svg id="curves" role="img" aria-label="Illustration of how citrus, leather and oud rise and fade between 6 pm and 2 am"></svg>
         <div class="dial">
           <output id="hourOut" for="hour"></output>
-          <label for="hour">Drag to an hour</label>
+          <label for="hour">Drag to choose a time</label>
           <input id="hour" type="range" min="18" max="26" step="0.5" value="21">
         </div>
       </div>
@@ -82,17 +98,17 @@
     <section id="samples">
       <div class="wrap">
         <div>
-          <h2>Wear it before you decide</h2>
-          <p>A paper strip only tells you about the first ten minutes. Take a 2 ml vial and give it a whole evening.</p>
+          <h2>Try it before you buy</h2>
+          <p>Perfume smells different on skin than on paper. Wear a 2&nbsp;ml sample for one evening, then decide.</p>
           <ul class="wear">
-            <li><b>At six</b>Spray once on one wrist. Don’t rub it.</li>
-            <li><b>At nine</b>Smell it again, and see if anyone else mentions it.</li>
-            <li><b>At one</b>If you still like it now, that’s your perfume.</li>
+            <li><b>At 6 pm</b>Spray once on your wrist. Don’t rub it.</li>
+            <li><b>At 9 pm</b>Smell it again. It will have changed.</li>
+            <li><b>At 1 am</b>Still love it? That’s your perfume.</li>
           </ul>
         </div>
         <form id="order" novalidate>
           <fieldset>
-            <legend>Tap a vial to fill it</legend>
+            <legend>Choose your samples</legend>
             <div class="vials" id="vials"></div>
           </fieldset>
           <div class="send">
@@ -100,7 +116,6 @@
             <label for="email">Your email<input id="email" type="email" autocomplete="email"></label>
             <button class="btn" id="go">Order samples</button>
             <p id="msg" role="status"></p>
-            <p>Demo shop: prices are placeholders and no order is sent.</p>
           </div>
         </form>
       </div>
@@ -111,12 +126,12 @@
     <p class="end">HALVARD</p>
     <div>
       <span class="links">
-        <a href="#story">Back to six o’clock</a>
+        <a href="#story">Back to top</a>
         <a href="#perfumes">Perfumes</a>
         <a href="#yours">Find your hour</a>
         <a href="#samples">Samples</a>
       </span>
-      <p>Halvard is a concept perfume house.</p>
+      <p>Halvard is a concept project. The perfumes and prices are fictional.</p>
     </div>
   </footer>
 </body>

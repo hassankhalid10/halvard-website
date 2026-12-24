@@ -19,9 +19,11 @@
       background: '#17352c',
       foreground: '#e4ddd0',
       liquid: '#8f9a3c',
-      description: 'For arriving. Juniper and cold mint over dry vetiver root.',
+      line: 'Cold air and a clean shirt.',
+      story: 'You step in from the cold as the room fills up. Juniper and mint come first, bright and sharp, then settle into dry, quiet woods.',
+      facts: { scent: 'Fresh and woody', strength: 'Light', wear: 'Work drinks and early dinners' },
       notes: ['Bergamot, juniper, mint', 'Geranium, black pepper', 'Vetiver, pale cedar'],
-      reason: 'It opens cold and precise, then steps back once you’ve shaken hands.',
+      reason: 'Fresh at the start of the evening, then soft and woody.',
     },
     {
       id: 'leather',
@@ -30,9 +32,11 @@
       background: '#6e3318',
       foreground: '#f3e4cf',
       liquid: '#c4661f',
-      description: 'For staying. Saddle leather, tobacco leaf and a curl of birch smoke.',
+      line: 'Warm leather, good company.',
+      story: 'Dinner is over and nobody wants to leave. Soft leather and tobacco leaf, with a thin trail of smoke behind them.',
+      facts: { scent: 'Warm and smoky', strength: 'Medium', wear: 'Dinners and dates' },
       notes: ['Bitter orange, cardamom', 'Leather, tobacco leaf', 'Birch smoke, tonka bean'],
-      reason: 'Leather and tobacco peak mid-evening, when people are close enough to notice.',
+      reason: 'Warm leather and tobacco, at their best around dinner.',
     },
     {
       id: 'oud',
@@ -41,10 +45,11 @@
       background: '#09090a',
       foreground: '#d9c08a',
       liquid: '#a8571a',
-      description: 'For leaving last. Oud, incense and black pepper, dark all the way down.',
+      line: 'For the last one to leave.',
+      story: 'The streets are empty and the night is still on your coat. Oud, incense and black pepper, dark and slow.',
+      facts: { scent: 'Dark and rich', strength: 'Strong', wear: 'Late nights and cold weather' },
       notes: ['Black pepper, clove', 'Incense, black tea', 'Oud, amber resin'],
-      reason:
-        'It starts quietly and gets deeper. By midnight it’s the only thing left in the room.',
+      reason: 'Starts quietly and grows deeper as the night goes on.',
     },
   ];
 
@@ -59,31 +64,41 @@
 
   /* ---------- Perfume list (accordion) ---------- */
 
-  const perfumeList = byId('perfumes');
+  const perfumeList = byId('perfumeList');
 
   function perfumeTemplate(perfume, index) {
     const isOpen = index === 0;
     const [sixPm, ninePm, oneAm] = perfume.notes;
     return `
-      <article class="row${isOpen ? ' open' : ''}" style="--bg:${perfume.background};--fg:${perfume.foreground}">
-        <h2>
+      <article data-perfume="${perfume.id}" class="row${isOpen ? ' open' : ''}" style="--bg:${perfume.background};--fg:${perfume.foreground}">
+        <h3>
           <button class="name" type="button" aria-expanded="${isOpen}" aria-controls="f${index}">
             <span>${perfume.name}</span>
             <span class="hr">${perfume.peak}</span>
           </button>
-        </h2>
+        </h3>
         <div class="fold" id="f${index}">
           <div>
             <div class="in">
-              <p>${perfume.description}</p>
-              <dl>
-                <dt>6 pm</dt><dd>${sixPm}</dd>
-                <dt>9 pm</dt><dd>${ninePm}</dd>
-                <dt>1 am</dt><dd>${oneAm}</dd>
-              </dl>
-              <div class="buy">
-                <button class="btn" type="button" data-add="${perfume.id}"></button>
-                <span>50 ml bottle, ${formatPrice(BOTTLE_PRICE)} (placeholder price)</span>
+              <div class="about">
+                <p class="line">${perfume.line}</p>
+                <p class="story">${perfume.story}</p>
+                <dl>
+                  <dt>Scent</dt><dd>${perfume.facts.scent}</dd>
+                  <dt>Strength</dt><dd>${perfume.facts.strength}</dd>
+                  <dt>Good for</dt><dd>${perfume.facts.wear}</dd>
+                </dl>
+              </div>
+              <div>
+                <dl>
+                  <dt>First, 6 pm</dt><dd>${sixPm}</dd>
+                  <dt>Heart, 9 pm</dt><dd>${ninePm}</dd>
+                  <dt>Base, 1 am</dt><dd>${oneAm}</dd>
+                </dl>
+                <div class="buy">
+                  <button class="btn" type="button" data-add="${perfume.id}"></button>
+                  <span>50 ml bottle, ${formatPrice(BOTTLE_PRICE)}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -109,6 +124,14 @@
     const addButton = event.target.closest('[data-add]');
     if (addButton) toggleSample(findPerfume(addButton.dataset.add));
   });
+
+  // Links in the story open the perfume they name.
+  for (const link of document.querySelectorAll('[data-open]')) {
+    link.addEventListener('click', () => {
+      const row = perfumeList.querySelector(`[data-perfume="${link.dataset.open}"]`);
+      if (!row.classList.contains('open')) togglePerfumeRow(row);
+    });
+  }
 
   /* ---------- Sample order form ---------- */
 
@@ -136,8 +159,8 @@
         </svg>
         <strong>${name}</strong>
         <small>
-          <span class="n">Add 2 ml</span>
-          <span class="y">In your set</span>
+          <span class="n">Add sample</span>
+          <span class="y">Added</span>
         </small>
       </label>`;
   }
@@ -161,7 +184,9 @@
   function syncSelection() {
     const buttonLabel = (perfume) => (isSelected(perfume) ? 'Remove sample' : 'Add a sample');
 
-    byId('sum').textContent = orderSummary(selectedPerfumes());
+    const selected = selectedPerfumes();
+    byId('sum').textContent = orderSummary(selected);
+    byId('sampleCount').textContent = selected.length;
     for (const button of document.querySelectorAll('[data-add]')) {
       button.textContent = buttonLabel(findPerfume(button.dataset.add));
     }
@@ -171,21 +196,18 @@
   /** Demo only: validates the form but sends nothing. Connect a shop or email service here. */
   function submitOrder(event) {
     event.preventDefault();
-    const count = selectedPerfumes().length;
-
-    if (!count) {
-      message.textContent = 'Tap at least one vial first.';
+    if (!selectedPerfumes().length) {
+      message.textContent = 'Choose at least one sample.';
       vialCheckbox(PERFUMES[0]).focus();
       return;
     }
     if (!email.value || !email.checkValidity()) {
-      message.textContent = 'Enter an email address like name@example.com.';
+      message.textContent = 'Enter an email address, like name@example.com.';
       email.focus();
       return;
     }
 
-    const items = count > 1 ? `${count} samples` : 'sample';
-    message.textContent = `Demo complete. In a live shop, your ${items} would now be ordered.`;
+    message.textContent = 'Thank you. Halvard is a concept project, so no order was sent.';
     email.value = '';
   }
 

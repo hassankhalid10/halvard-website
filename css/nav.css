@@ -1,0 +1,90 @@
+/* Menu, fixed to the top. js/nav.js adds .solid after the story and .away while scrolling down. */
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+  min-height: 72px;
+  padding: 8px var(--pad);
+  color: #f1ebdf;
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 0.45s var(--ease),
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.nav.solid,
+.nav.menu-open {
+  background: var(--black);
+  border-color: rgb(198 161 91 / 0.35);
+}
+.nav.away {
+  transform: translateY(-101%);
+}
+.nav a,
+.nav button {
+  padding: 10px 0;
+  font-weight: 500;
+  text-decoration: none;
+}
+.nav .logo {
+  margin-right: auto;
+  font: 400 21px/1.2 var(--big);
+  letter-spacing: 0.14em;
+}
+.nav-links {
+  display: flex;
+  gap: inherit;
+}
+/* A thin brass line draws itself under the link. */
+.nav-links a,
+.nav .bag {
+  background: linear-gradient(var(--brass), var(--brass)) 0 calc(100% - 7px) / 0 1px
+    no-repeat;
+  transition: background-size 0.3s var(--ease);
+}
+.nav-links a:hover,
+.nav .bag:hover {
+  background-size: 100% 1px;
+}
+.nav .bag {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.menu-button {
+  display: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .nav {
+    min-height: 60px;
+    padding-block: 6px;
+  }
+  .nav .logo {
+    font-size: 18px;
+  }
+  .menu-button {
+    display: block;
+  }
+  .nav-links {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    gap: 0;
+    padding: 6px var(--pad) 18px;
+    background: var(--black);
+    border-bottom: 1px solid rgb(198 161 91 / 0.35);
+  }
+  .menu-open .nav-links {
+    display: flex;
+  }
+  .nav-links a {
+    padding: 14px 0;
+    font: 400 26px/1.2 var(--big);
+  }
+}

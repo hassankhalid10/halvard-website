@@ -2,7 +2,7 @@
  * The scrolling story at the top of the page.
  *
  * This script moves the text panels, then tries to load the 3D scene. If a script
- * fails to load or WebGL is unavailable, the page keeps the drawn bottle and the
+ * fails to load or WebGL is unavailable, the page keeps the still bottle and the
  * same text.
  *
  * Everything is a classic script, not a module, so that 3D also works when
@@ -63,7 +63,6 @@
 
   const story = document.getElementById('story');
   const stage = document.getElementById('stage');
-  const nav = document.getElementById('nav');
   const word = stage.querySelector('.word');
   const panels = [...stage.querySelectorAll('.panel')];
 
@@ -79,10 +78,10 @@
     return clamp01(-top / (height - innerHeight)) * LAST_ROOM;
   }
 
-  let lastColorKey = '';
+  let paintedRoom = -1;
 
   /**
-   * Fades the text panels for a story position and recolours the navigation.
+   * Fades the text panels for a story position.
    * With `flat` set it also paints the page, which the 3D backdrop does otherwise.
    * Returns the room being left and the progress (0 to 1) towards the next one.
    */
@@ -99,30 +98,37 @@
       panel.style.visibility = opacity > 0.02 ? 'visible' : 'hidden';
     });
 
-    // The next room drains in from the top, so it reaches the navigation early.
-    const pageRoom = progress > 0.5 ? to : from;
-    const navRoom = !flat && progress > 0.06 ? to : pageRoom;
-    const colorKey = `${navRoom}|${pageRoom}|${flat}`;
-    if (colorKey !== lastColorKey) {
-      lastColorKey = colorKey;
-      nav.style.color = ROOMS[navRoom].ink;
-      if (flat) {
-        stage.style.background = ROOMS[pageRoom].background;
-        word.style.color = ROOMS[pageRoom].word;
-      }
+    const room = progress > 0.5 ? to : from;
+    if (flat && room !== paintedRoom) {
+      paintedRoom = room;
+      stage.style.background = ROOMS[room].background;
+      word.style.color = ROOMS[room].word;
     }
 
     return { from, to, progress };
   }
 
-  /** Shows the drawn bottle and drives the story from scroll events alone. */
+  const updateFlat = () => updateRooms(readScroll(), true);
+
+  /** Shows the still bottle and drives the story from scroll events alone. */
   function startFlatMode() {
-    const update = () => updateRooms(readScroll(), true);
     stage.classList.remove('on');
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
+    addEventListener('scroll', updateFlat, { passive: true });
+    addEventListener('resize', updateFlat);
+    updateFlat();
   }
+
+  function stopFlatMode() {
+    removeEventListener('scroll', updateFlat);
+    removeEventListener('resize', updateFlat);
+  }
+
+  /** Resolves once the page itself has loaded, so 3D never delays it. */
+  const pageLoaded = () =>
+    new Promise((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else addEventListener('load', resolve, { once: true });
+    });
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -136,6 +142,7 @@
   }
 
   async function startScene() {
+    await pageLoaded();
     window.HalvardScene = {}; // shared by the scene scripts
     await loadScript('vendor/three.js');
     await Promise.all(SCENE_SCRIPTS.map(loadScript));
@@ -147,6 +154,7 @@
       updateRooms,
       onContextLost: startFlatMode,
     });
+    stopFlatMode();
     stage.classList.add('on');
   }
 
@@ -154,8 +162,9 @@
     panel.style.color = ROOMS[index].ink;
   });
 
+  // The story works from the start; 3D takes over when it is ready.
+  startFlatMode();
   startScene().catch((error) => {
-    console.warn('3D is off, showing the drawn version.', error);
-    startFlatMode();
+    console.warn('3D is off, showing the still bottle.', error);
   });
 })();

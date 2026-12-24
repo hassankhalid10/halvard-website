@@ -27,7 +27,7 @@
     { x: 0.44, y: -0.1, tilt: 0.1, scale: 0.98 },
   ];
   const SMALL_PLACEMENTS = [
-    { x: 0, y: 0.06, tilt: 0, scale: 1.2 },
+    { x: 0, y: 0.13, tilt: 0, scale: 1.08 },
     { x: 0.2, y: 0.06, tilt: 0.1, scale: 1.12 },
     { x: -0.16, y: 0.06, tilt: -0.1, scale: 1.12 },
     { x: 0.18, y: 0.06, tilt: 0.08, scale: 1.12 },
@@ -46,6 +46,23 @@
     return Promise.race([Promise.all(fonts), timeout]);
   }
 
+  /** Lets the page respond to input and paint between two pieces of work. */
+  const pause = () => new Promise((resolve) => setTimeout(resolve));
+
+  /**
+   * Compiles every shader in the background. Drawing without this step freezes the
+   * page for a second or more, because the browser then has to wait for each one.
+   * The glass draws the scene to a texture first, which needs its own set.
+   */
+  async function prepareShaders(renderer, scene, camera) {
+    const target = new THREE.WebGLRenderTarget(4, 4);
+    renderer.setRenderTarget(target);
+    await renderer.compileAsync(scene, camera);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(scene, camera);
+    target.dispose();
+  }
+
   async function createScene({ stage, canvas, rooms, readScroll, updateRooms, onContextLost }) {
     await loadFonts();
 
@@ -62,9 +79,12 @@
     const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 40);
     camera.position.z = CAMERA_DISTANCE;
 
+    await pause();
     addStudioLighting(renderer, scene);
+    await pause();
     const backdrop = createBackdrop(rooms);
     const bottle = createBottle(rooms);
+    await pause();
     const ingredients = createIngredients();
     scene.add(backdrop.mesh, bottle.group, ...ingredients.objects);
 
@@ -104,6 +124,7 @@
 
     let position = readScroll();
     let slosh = 0;
+    let startTime; // the idle motion starts from rest, in line with the still bottle
 
     /** Moves the bottle for a transition and returns where it ended up. */
     function placeBottle({ from, to, progress }, { time, still, halfWidth, halfHeight }) {
@@ -135,7 +156,8 @@
 
     function drawFrame(now, delta) {
       const still = reducedMotion.matches;
-      const time = still ? 0 : now / 1000;
+      startTime ??= now;
+      const time = still ? 0 : (now - startTime) / 1000;
       const halfHeight = halfHeightAt(CAMERA_DISTANCE);
       const halfWidth = halfHeight * camera.aspect;
       const frame = { time, still, parallax, small: view.small, halfWidth, halfHeight };
@@ -209,6 +231,7 @@
       onContextLost();
     });
 
+    await prepareShaders(renderer, scene, camera);
     resize();
     drawFrame(performance.now(), FIRST_FRAME);
     sizeObserver.observe(stage);

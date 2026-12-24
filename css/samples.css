@@ -1,6 +1,6 @@
 #samples {
   background: var(--coal);
-  padding: clamp(56px, 8vw, 120px) var(--pad);
+  padding: clamp(88px, 8vw, 120px) var(--pad) clamp(56px, 8vw, 120px);
 }
 .wrap {
   display: grid;
