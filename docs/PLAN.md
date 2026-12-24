@@ -1,6 +1,6 @@
 # Halvard redesign plan
 
-**Status:** steps 1 to 3 are built and tested. Step 4 is waiting for approval.
+**Status:** all four steps are built and tested.
 
 ## Goal
 
@@ -282,13 +282,24 @@ The new images load only when the visitor scrolls near them.
 
 ## Step 4: final motion
 
-- [ ] Hero opening: light sweeps across the glass, then the wordmark and text appear (about 2 s)
-- [ ] Scroll: slow camera push-in, with close-ups of the cap, label and liquid
+- [x] Hero opening: light sweeps across the glass, then the wordmark and text appear (about 2 s). Scrolling skips it.
+- [x] Scroll: slow camera push-in, with close-ups of the cap, label and liquid. On phones the camera moves in less, so the bottle stays clear of the text.
 - [x] The story's bottle moves smoothly into the perfume switcher (done in step 2)
-- [ ] Hover: light follows the pointer across the glass
-- [ ] Fix the label where the liquid line crosses it at 9 pm, and where a reflection washes it out mid-turn
+- [x] Hover: light follows the pointer across the glass
+- [x] Fix the label where the liquid line crosses it at 9 pm, and where a reflection washes it out mid-turn
+- [x] Test and compare
 
 **Timing:** 0.2 to 0.3 s for controls, 0.8 to 1.2 s for reveals, about 1.4 s for a perfume switch, with one shared easing curve and no bouncing.
+
+**Result**
+
+| Measure | Desktop | Mobile |
+| --- | --- | --- |
+| Performance score | 100 | 99 |
+| Accessibility score | 100 | 100 |
+| Page size on first load | 362 KB | 362 KB |
+
+The mobile score rose from 78 mainly because the 3D setup now waits until the opening has played. The work is still there: with the processor slowed down four times, its longest pause is about 0.2 s, and the live bottle appears after about 4 s. Until then the still bottle is shown.
 
 ## Rules for every step
 

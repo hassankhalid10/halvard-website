@@ -8,8 +8,10 @@ A landing page for Halvard, a concept perfume house for men. A 3D glass bottle d
 
 ## Features
 
-- **Scroll-driven 3D story.** A glass bottle with real refraction, a level liquid surface that sloshes as you scroll, a knurled steel cap, and ingredients that drift in and out for each hour.
-- **Fast start.** A still bottle shows at once. The 3D scene prepares in the background and fades in over it.
+- **Opening.** Light sweeps across a dark bottle, then the name spreads out from behind it. Scrolling skips it.
+- **Scroll-driven 3D story.** The camera moves in on the cap, the label and the last of the perfume as the hours pass. A glass bottle with real refraction, a level liquid surface that sloshes as you scroll, a knurled steel cap, and ingredients that drift in and out for each hour.
+- **Light that follows the pointer.** The edges of the glass brighten and a soft streak moves across the front.
+- **Fast start.** A still bottle shows at once. The 3D scene prepares after the opening and fades in over it.
 - **Menu.** Stays at the top, hides while you scroll down, and counts your samples.
 - **Perfume switcher.** One 3D bottle for three perfumes. Choosing one drains the bottle, turns it, and refills it with a new colour, cap, glass, label, light and set of ingredients. Works with tabs, arrows, arrow keys and swipes.
 - **Find your hour.** Drag a slider to a time of night. The sky darkens, the bottle empties and the page recommends a perfume, over a chart of how each one rises and fades.
@@ -107,9 +109,11 @@ halvard-website/
 | Perfume names, texts, notes, colours, glass and cap | `PERFUMES` in [js/perfumes.js](js/perfumes.js). The bottles, vials and close-ups in `images/` don't change with it. |
 | Bottle price, sample price and currency | `BOTTLE_PRICE`, `SAMPLE_PRICE` and `CURRENCY` in [js/shop.js](js/shop.js) |
 | Which perfume is recommended for which hour | `perfumeForHour` in [js/finder.js](js/finder.js) |
-| Colours, liquid level and title of each hour in the story | `ROOMS` in [js/story.js](js/story.js) |
+| Colours, liquid level and title of each hour in the story | `ROOMS` in [js/story.js](js/story.js). The levels are also printed on the bottle in `images/bottle.webp`. |
 | Story text | The `.panel` elements in [index.html](index.html) |
 | Page colours and fonts | `:root` in [css/base.css](css/base.css) |
+| Close-ups in the story | `CLOSE_UPS` and `SMALL_CLOSE_UPS` in [js/scene/index.js](js/scene/index.js) |
+| Opening animation | The opening section of [css/story.css](css/story.css) |
 | Where the bottle sits in each hour | `PLACEMENTS` in [js/scene/index.js](js/scene/index.js). For the first hour, also update `.still` in [css/story.css](css/story.css). |
 
 ## Deployment
