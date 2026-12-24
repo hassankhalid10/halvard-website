@@ -1,6 +1,6 @@
 # Halvard redesign plan
 
-**Status:** step 1 is built and tested. Step 2 is waiting for approval.
+**Status:** steps 1 and 2 are built and tested. Step 3 is waiting for approval.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Turn Halvard into a luxury, motion-led portfolio piece. The 3D bottle and the 6 
 | Purpose | Portfolio piece, not a real shop |
 | Where it runs | On this computer only, with no hosting |
 | Tech | Current HTML, CSS, JavaScript and Three.js, with no build step |
-| Animation | GSAP and ScrollTrigger, stored in `vendor/` (from step 2) |
+| Animation | Plain JavaScript, CSS and Three.js. GSAP turned out not to be needed. |
 | Images | Rendered from the existing 3D bottle, because there is no product photography |
 | Main interaction | One live 3D bottle that switches between the perfumes (step 2) |
 | Order form | Stays a demo and sends nothing |
@@ -191,11 +191,11 @@ Byredo, Le Labo, Creed and D.S. & Durga pages were read directly, though parts o
 
 ## Step 2: perfumes and "Find your hour"
 
-- [ ] **Build the perfume switcher.** It replaces the accordion and is the main interactive moment of the site. See [Perfume switcher](#perfume-switcher).
-- [ ] **Connect the story.** Each "Strongest now" link opens that perfume in the switcher. In step 1 the links open the accordion.
-- [ ] **Rebuild "Find your hour".** The slider changes the sky, the liquid level and the recommended bottle together.
-- [ ] **Replace the flat grey background** with a dusk-to-midnight gradient.
-- [ ] **Test and compare.** Check fast repeated switching, keyboard, touch, reduced motion and the version without 3D.
+- [x] **Build the perfume switcher.** It replaces the accordion and is the main interactive moment of the site. See [Perfume switcher](#perfume-switcher).
+- [x] **Connect the story.** Each "Strongest now" link opens that perfume in the switcher.
+- [x] **Rebuild "Find your hour".** The slider changes the sky, the liquid level and the recommended bottle together.
+- [x] **Replace the flat grey background** with a dusk-to-midnight gradient.
+- [x] **Test and compare.** Check fast repeated switching, keyboard, touch, reduced motion and the version without 3D.
 
 ### Perfume switcher
 
@@ -238,9 +238,9 @@ The bottle shape stays the same, so the three read as one collection. Black Meri
 **How it is built**
 
 - One list in the code holds each perfume's colours, materials, ingredients and text, so a fourth perfume can be added later
-- The hero's 3D scene is reused, not loaded twice. The liquid level and colour can already change, but cap, glass, light and label changes are new work.
+- The hero's 3D stage stays on screen after the story and becomes the switcher, so nothing is loaded twice
 - All three looks are prepared in the background, so the first switch doesn't freeze
-- With reduced motion, the looks change with a short fade. Without 3D, a still image of each bottle is shown.
+- With reduced motion, the looks change at once. Without 3D, a still image of each bottle is shown.
 - The new perfume name is announced to screen readers
 
 **Why three and not four:** each perfume matches one hour of the story. A fourth would need its own hour, scent, text and ingredients, and would make the choice slower.
@@ -263,7 +263,7 @@ The bottle shape stays the same, so the three read as one collection. Black Meri
 
 - [ ] Hero opening: light sweeps across the glass, then the wordmark and text appear (about 2 s)
 - [ ] Scroll: slow camera push-in, with close-ups of the cap, label and liquid
-- [ ] The story's bottle moves smoothly into the perfume switcher
+- [x] The story's bottle moves smoothly into the perfume switcher (done in step 2)
 - [ ] Hover: light follows the pointer across the glass
 - [ ] Fix the label where the liquid line crosses it at 9 pm, and where a reflection washes it out mid-turn
 
