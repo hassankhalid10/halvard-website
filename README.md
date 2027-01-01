@@ -63,7 +63,8 @@ halvard-website/
 ├── images/        Stills of the bottle and vials, close-ups and the favicon
 ├── fonts/         Marcellus and Instrument Sans, with their licences
 ├── vendor/        Three.js r170, with its licence
-└── docs/          Guides, the redesign plan and the screenshot above
+├── docs/          Guides, the redesign plan and the screenshot above
+└── LICENSE       MIT licence
 ```
 
 [Architecture](docs/ARCHITECTURE.md#files) describes every script.
@@ -87,6 +88,10 @@ The site was tested in Chrome at widths from 320 to 2560 px. It uses standard fe
 Any static host works: upload the folder as it is. For GitHub Pages, open **Settings → Pages** in the repository, choose **Deploy from a branch**, then select `main` and `/ (root)`.
 
 To turn this into a real shop, first follow [Before using it for a real shop](docs/CUSTOMISING.md#before-using-it-for-a-real-shop).
+
+## Licence
+
+© 2026 Hassan Khalid. The code, texts and images of this project are available under the [MIT licence](LICENSE). Three.js and the fonts keep their own licences, listed below.
 
 ## Credits
 
