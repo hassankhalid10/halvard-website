@@ -131,7 +131,8 @@
           <p id="aWhen"></p>
           <h3 id="aName"></h3>
           <p id="aWhy"></p>
-          <button class="btn" type="button" id="aAdd"></button>
+          <!-- Off: the samples announce their own changes -->
+          <button class="btn" type="button" id="aAdd" aria-live="off"></button>
         </div>
       </div>
       <div class="plot">
@@ -189,6 +190,7 @@
             <label for="email">Your email<input id="email" type="email" autocomplete="email"></label>
             <button class="btn" id="go">Order samples</button>
             <p id="msg" role="status"></p>
+            <p class="sr-only" id="sampleStatus" role="status"></p>
           </div>
         </form>
         <ul class="wear">

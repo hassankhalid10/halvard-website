@@ -127,7 +127,7 @@ To see it, block `vendor/three.js` in the Network panel of the browser's develop
 
 ## Samples
 
-The three vial checkboxes are the only record of what is selected. Any button with `data-add="<perfume id>"` changes the matching checkbox. `syncSelection` then updates the summary, total, menu count and every button label. To add another sample button, give it that attribute and call `Halvard.syncSelection()`.
+The three vial checkboxes are the only record of what is selected. Any button with `data-add="<perfume id>"` changes the matching checkbox. `syncSelection` then updates the summary, total, menu count and every button label, and `announceSample` tells screen readers what changed. To add another sample button, give it that attribute and call `Halvard.syncSelection()`.
 
 ## Motion and accessibility
 

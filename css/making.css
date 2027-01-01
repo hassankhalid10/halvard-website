@@ -200,8 +200,7 @@ code {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 50%;
-  padding: 7px 12px 7px 0;
+  padding: 7px calc(50% + 12px) 7px 0;
   border-top: 1px solid rgb(241 235 223 / 0.18);
   font-size: 15px;
   line-height: 1.35;
@@ -215,8 +214,8 @@ code {
 .timeline i {
   position: absolute;
   top: calc(50% - 5px);
-  left: calc(100% + var(--from) / var(--length) * 100%);
-  width: calc((var(--to) - var(--from)) / var(--length) * 100%);
+  left: calc(50% + var(--from) / var(--length) * 50%);
+  width: calc((var(--to) - var(--from)) / var(--length) * 50%);
   height: 10px;
   background: var(--brass);
   transform-origin: left;
@@ -359,12 +358,12 @@ td:last-child {
     margin-left: 0;
   }
   .timeline li {
-    width: 100%;
     padding: 8px 0 24px;
   }
   .timeline i {
     top: auto;
     bottom: 9px;
     left: calc(var(--from) / var(--length) * 100%);
+    width: calc((var(--to) - var(--from)) / var(--length) * 100%);
   }
 }

@@ -147,9 +147,17 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.target === owner) return; // the arrows move through the name there
-    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!by || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const inTabs = tabList.contains(event.target);
+    const edge = { Home: 0, End: PERFUMES.length - 1 }[event.key];
+    if (inTabs && edge !== undefined) {
+      event.preventDefault();
+      select(edge, { announce: true });
+      tabs[edge].focus();
+      return;
+    }
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!by) return;
     const elsewhere = event.target !== document.body && !section.contains(event.target);
     if (elsewhere || (!inTabs && !switcher.onStage)) return;
     event.preventDefault();

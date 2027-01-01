@@ -86,9 +86,20 @@
   }
 
   vials.innerHTML = PERFUMES.map(vialTemplate).join('');
-  vials.addEventListener('change', () => {
+  /** Says what changed and the new total, wherever on the page the sample was chosen. */
+  function announceSample(perfume) {
+    const count = selectedPerfumes().length;
+    const change = isSelected(perfume) ? 'added' : 'removed';
+    const total = count
+      ? `${count} ${count === 1 ? 'sample' : 'samples'}, ${formatPrice(count * SAMPLE_PRICE)}`
+      : 'No samples';
+    byId('sampleStatus').textContent = `${perfume.name} ${change}. ${total}.`;
+  }
+
+  vials.addEventListener('change', ({ target }) => {
     message.textContent = '';
     syncSelection();
+    announceSample(PERFUMES.find((perfume) => vialCheckbox(perfume) === target));
   });
   byId('order').addEventListener('submit', submitOrder);
   document.addEventListener('click', (event) => {
