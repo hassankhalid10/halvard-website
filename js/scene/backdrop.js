@@ -5,6 +5,7 @@
 
   const DEPTH = -4;
   const CLOSE_UP_GROWTH = 0.15; // how much of a close-up the word joins in
+  const SIDEWAYS_WORD = 0.34; // size of a word on a phone on its side, where the text needs the height
   const WORD_FONT = '"Marcellus",Optima,Georgia,serif';
 
   const vertexShader = /* glsl */ `
@@ -56,7 +57,7 @@
   }
 
   /** Draws a word in white on black, so the shader can use it as a mask. */
-  function drawWord(texture, word, isTitle, { width, height, small }, pixelRatio) {
+  function drawWord(texture, word, isTitle, { width, height, small, sideways }, pixelRatio) {
     const canvas = texture.image;
     texture.dispose(); // the canvas size may have changed
     canvas.width = width * pixelRatio;
@@ -80,9 +81,10 @@
     let baseline;
     if (isTitle) {
       size = sizeToFit(width - padding * (small ? 1.6 : 2));
+      if (sideways) size = Math.min(size, height * SIDEWAYS_WORD);
       baseline = small ? height * 0.12 + size * 0.75 : height * 0.44 + size * 0.3;
     } else {
-      size = Math.min(sizeToFit(width - padding * 1.2), height * (small ? 0.42 : 0.74));
+      size = Math.min(sizeToFit(width - padding * 1.2), height * (sideways ? SIDEWAYS_WORD : small ? 0.42 : 0.74));
       baseline = small
         ? height * 0.13 + size * 0.72
         : Math.max(height * 0.36 + size * 0.34, 64 + size * 0.7);

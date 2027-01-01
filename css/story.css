@@ -93,6 +93,19 @@
     --text: 228px;
   }
 }
+/* A phone on its side: the words leave room for the text below them. */
+@container (min-width: 521px) and (max-width: 900px) and (max-height: 560px) {
+  .word {
+    --size: min((100cqw - 1.6 * var(--edge)) / var(--ems, 4.376), 34cqh);
+  }
+  .word:not(.name) {
+    --size: min((100cqw - 1.2 * var(--edge)) / var(--ems), 34cqh);
+  }
+  .stage .panel.intro > div {
+    --unit: calc(min(70cqh, 108cqw) * 0.2407);
+    max-width: min(390px, 74cqw - 1.02 * var(--unit) - var(--pad) - 20px);
+  }
+}
 /* A phone on its side: the text is on the left, so the bottle moves to the right. */
 @container (max-width: 900px) and (max-height: 560px) {
   .still {
@@ -314,5 +327,34 @@
 @media (min-width: 521px) and (max-width: 900px) and (max-height: 560px) {
   .panel.late {
     width: min(390px, 46%);
+  }
+  /* Without 3D the bottle stays on the right. */
+  .stage:not(.on) .panel.r {
+    right: auto;
+    left: var(--pad);
+  }
+}
+@media (min-width: 521px) and (max-width: 900px) and (max-height: 350px) {
+  .panel,
+  .panel.intro {
+    bottom: 12px;
+  }
+  .panel :is(h1, h2),
+  .panel.intro h1 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+  .panel p {
+    font-size: 15px;
+  }
+  .panel .hour {
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+  .panel .btn {
+    margin-top: 8px;
+  }
+  .panel .more {
+    margin-top: 2px;
   }
 }
