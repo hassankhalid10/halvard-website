@@ -6,6 +6,8 @@
   const CAP_RADIUS = 0.43;
   const CAP_RIDGES = 60;
   const LABEL_SIZE = 1024;
+  const OWNER_SIZE = 72;
+  const OWNER_WIDTH = 600;
   const EMPTY = -0.96; // liquid level below which nothing is drawn
 
   // Transparent layers, drawn from the inside out.
@@ -126,11 +128,12 @@
 
   /**
    * Prints the label. During the story it has a mark for each hour, at the level the
-   * liquid has reached by then. Each perfume has its name there instead.
+   * liquid has reached by then. Each perfume has its name there instead, and below it
+   * the name of its owner, if the visitor typed one.
    */
-  function createLabelTexture({ marks = [], name = '' }) {
-    const canvas = document.createElement('canvas');
-    canvas.width = LABEL_SIZE;
+  function drawLabel(texture, { marks = [], name = '', owner = '' }) {
+    const canvas = texture.image;
+    canvas.width = LABEL_SIZE; // also clears it
     canvas.height = LABEL_SIZE;
 
     // The square canvas is stretched over a taller plane, so squash the drawing to match.
@@ -152,6 +155,7 @@
       context.fillText('Eau de parfum, 50 ml', centre, nameY + 142);
       context.font = '400 56px "Marcellus",Georgia,serif';
       context.fillText(name, centre, nameY + 82);
+      if (owner) drawOwner(context, owner, centre, nameY);
     } else {
       context.fillText('Eau de parfum, 50 ml', centre - 7, nameY + 50);
     }
@@ -166,8 +170,25 @@
       context.fillText(title.toLowerCase(), 766, y - 14);
     }
 
-    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+  }
+
+  /** The owner's name under a short line, made smaller if it is too wide for the glass. */
+  function drawOwner(context, owner, centre, nameY) {
+    const setSize = (size) => {
+      context.font = `400 ${size}px "Marcellus",Georgia,serif`;
+    };
+    context.fillRect(centre - 36, nameY + 190, 72, 3);
+    context.letterSpacing = '0px'; // spacing would break joined scripts, such as Urdu
+    setSize(OWNER_SIZE);
+    setSize(OWNER_SIZE * Math.min(1, OWNER_WIDTH / context.measureText(owner).width));
+    context.fillText(owner, centre, nameY + 272);
+  }
+
+  function createLabelTexture(print) {
+    const texture = new THREE.CanvasTexture(document.createElement('canvas'));
     texture.anisotropy = 8;
+    drawLabel(texture, print);
     return texture;
   }
 
@@ -286,6 +307,21 @@
     );
     const label = createLabel(storyLabel);
 
+    let owner = '';
+    const printedOwners = looks.map(() => '');
+
+    /**
+     * Prints the owner's name on one label that doesn't have it yet, the one on show first.
+     * One label a frame, so a switch to another perfume never has to wait for its label.
+     */
+    function printOwner(shown) {
+      const isOld = (look) => look >= firstPerfume && printedOwners[look] !== owner;
+      const look = isOld(shown) ? shown : printedOwners.findIndex((_, index) => isOld(index));
+      if (look < 0) return;
+      printedOwners[look] = owner;
+      drawLabel(labels[look], { name: looks[look].label, owner });
+    }
+
     const glass = createGlass(glassGeometry);
     const reflections = createReflections(glassGeometry);
     const cap = createCap(looks[0]);
@@ -310,6 +346,11 @@
     return {
       group,
       labels: [...new Set(labels)],
+
+      /** Prints a name on the bottles of the perfumes. */
+      setOwner(name) {
+        owner = name;
+      },
 
       /** Puts the light that follows the pointer at a point in front of the camera. */
       setGlint({ x, y, strength }) {
@@ -341,7 +382,9 @@
         mix(cap.brass.color, start.ring, end.ring, parts);
         mix(reflections.material.uniforms.lightColor.value, start.light, end.light, parts);
         mix(label.material.color, start.ink, end.ink, parts);
-        label.material.alphaMap = labels[parts > 0.5 ? to : from];
+        const shown = parts > 0.5 ? to : from;
+        printOwner(shown);
+        label.material.alphaMap = labels[shown];
       },
     };
   }

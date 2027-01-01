@@ -2,7 +2,7 @@
  * The perfume switcher: tabs, arrows, swipes and the text around the bottle.
  *
  * This file only keeps the state and the text. js/story.js reads `previous`,
- * `current` and `progress` on every frame and passes them to the 3D scene.
+ * `current`, `progress` and `owner` on every frame and passes them to the 3D scene.
  */
 (() => {
   const { PERFUMES } = Halvard;
@@ -24,6 +24,7 @@
     progress: null, // 0 to 1 during a switch, otherwise null
     onStage: false, // set by js/story.js: the bottle is in place, so a switch can be seen
     onSwap: () => {},
+    owner: '', // the name the visitor wants on the bottle
     select,
   };
   let chosen = 0; // what the visitor asked for last
@@ -136,7 +137,16 @@
   byId('perfumePrevious').addEventListener('click', () => move(-1));
   byId('perfumeNext').addEventListener('click', () => move(1));
 
+  const owner = byId('owner');
+  owner.addEventListener('input', () => {
+    switcher.owner = owner.value.trim();
+  });
+  owner.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') owner.blur(); // puts the keyboard of a phone away
+  });
+
   document.addEventListener('keydown', (event) => {
+    if (event.target === owner) return; // the arrows move through the name there
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!by || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const inTabs = tabList.contains(event.target);
@@ -150,8 +160,8 @@
   let touch = null;
   section.addEventListener(
     'touchstart',
-    ({ touches }) => {
-      touch = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+    ({ touches, target }) => {
+      touch = touches.length === 1 && target !== owner ? { x: touches[0].clientX, y: touches[0].clientY } : null;
     },
     { passive: true },
   );

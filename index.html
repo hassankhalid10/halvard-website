@@ -81,6 +81,11 @@
         <div class="first-screen">
           <h2 id="perfumesTitle">Three perfumes for one evening</h2>
           <div class="sheet">
+            <!-- Needs 3D, so it is hidden without it -->
+            <label class="engrave" for="owner">
+              Your name on the bottle
+              <input id="owner" type="text" maxlength="16" placeholder="Type a name" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+            </label>
             <div class="picker">
               <button class="arrow" id="perfumePrevious" type="button" aria-label="Previous perfume">
                 <svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M26 6H1M6 1 1 6l5 5"/></svg>

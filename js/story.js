@@ -228,6 +228,7 @@
       firstPerfume: FIRST_PERFUME,
       readScroll,
       updateRooms,
+      readOwner: () => switcher.owner,
       onContextLost() {
         paintedLook = -1;
         startFlatMode();

@@ -140,6 +140,7 @@
     firstPerfume,
     readScroll,
     updateRooms,
+    readOwner,
     onContextLost,
   }) {
     await loadFonts();
@@ -323,6 +324,7 @@
       const placed = placeBottle(transition, frame);
       placeCamera(placed, still);
       moveGlint(still, delta);
+      bottle.setOwner(readOwner());
       // The surface stays level while the bottle tilts around it.
       bottle.update(transition, slosh - Math.tan(placed.tilt));
       const { x, y, z } = camera.position;
