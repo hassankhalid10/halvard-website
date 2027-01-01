@@ -19,6 +19,7 @@ Where to make common changes, and what else each one affects. Edit a file, save 
 | The House, sample instructions and footer | Their sections in [index.html](../index.html) |
 | Bottle price, sample price and currency | `BOTTLE_PRICE`, `SAMPLE_PRICE` and `CURRENCY` in [js/shop.js](../js/shop.js) |
 | Messages of the order form | `submitOrder` in [js/shop.js](../js/shop.js) |
+| The case study | [making.html](../making.html). Its scores and sizes are typed in by hand, so measure again after large changes. |
 | Page title and description | `<title>` and `<meta name="description">` in [index.html](../index.html) |
 
 Perfume names also appear in the "Strongest now" links and image descriptions in `index.html`. The [redesign plan](PLAN.md#new-text) has the writing rules.
@@ -86,6 +87,7 @@ Changing a colour here updates the 3D bottle only. The still images keep their o
 | Opening animation | The keyframes `wake`, `sweep`, `spread` and `rise` in [css/story.css](../css/story.css) |
 | How much scrolling the story takes | The height of `.track` in [css/story.css](../css/story.css) |
 | Path of each ingredient | `createItems` in [js/scene/ingredients.js](../js/scene/ingredients.js) |
+| Size and longest name on the label | `OWNER_SIZE` and `OWNER_WIDTH` in [js/scene/bottle.js](../js/scene/bottle.js), and `maxlength` of `#owner` in [index.html](../index.html) |
 | Speed of a perfume switch | `DURATION` in [js/switcher.js](../js/switcher.js) |
 
 The "small" lists apply to screens up to 900 px wide.

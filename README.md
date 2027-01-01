@@ -2,7 +2,7 @@
 
 A landing page for a fictional perfume house, built around a live 3D glass bottle. As you scroll from 6 pm to 1 am the bottle drains, showing how a perfume changes through an evening. It then refills as each of the three perfumes.
 
-![The Halvard home page, with a glass perfume bottle in front of the word HALVARD](docs/screenshot.png)
+![A visit to Halvard: light sweeps across a glass bottle, it drains from 6 pm to 1 am, then refills as each perfume with the name Hassan printed on it](docs/demo.webp)
 
 > **Concept project.** The brand, perfumes and prices are fictional. The order form checks what you type but sends nothing.
 
@@ -30,9 +30,11 @@ To use a local server instead, run one of these inside the folder:
 | **Opening** | Light sweeps across a dark bottle and the name spreads out from behind it. Scrolling skips it. |
 | **Story** | Three scenes, at 6 pm, 9 pm and 1 am. The liquid drains and sloshes, ingredients drift past, and the camera moves in on the cap, the label and the last of the perfume. |
 | **Perfumes** | One bottle, three perfumes. Choosing one drains the bottle, turns it and refills it with a new colour, cap, glass and label. Works with tabs, arrows, arrow keys and swipes. |
+| **Your name on the bottle** | Type a name and it is printed on the 3D label of all three perfumes. It is not saved or sent. |
 | **Find your hour** | Drag a slider through the night. The sky darkens, the bottle empties and the page recommends a perfume. |
 | **The House** | The idea behind the brand, with close-ups of the cap, glass and perfume. |
 | **Samples** | A gift box opens to show three vials. Choosing one fills it and closes its cap. The total and every sample button on the page stay in step. |
+| **How it was made** | A case study on its own page, `making.html`: the idea, four problems and how they were solved, and the results. |
 
 Also built in:
 
@@ -53,8 +55,9 @@ Also built in:
 
 ```text
 halvard-website/
-├── index.html     All the markup, and the texts of the story
-├── css/           base.css for shared styles, then one file per section
+├── index.html     The site: all the markup, and the texts of the story
+├── making.html    The case study, "How it was made"
+├── css/           base.css for shared styles, then one file per section or page
 ├── js/
 │   ├── perfumes.js    Names, texts and colours of the three perfumes
 │   ├── story.js       Scrolling story, and the version without 3D
@@ -63,7 +66,7 @@ halvard-website/
 ├── images/        Stills of the bottle and vials, close-ups and the favicon
 ├── fonts/         Marcellus and Instrument Sans, with their licences
 ├── vendor/        Three.js r170, with its licence
-├── docs/          Guides, the redesign plan and the screenshot above
+├── docs/          Guides, the redesign plan and the preview above
 └── LICENSE       MIT licence
 ```
 
@@ -71,15 +74,15 @@ halvard-website/
 
 ## Performance and testing
 
-Lighthouse scores, measured on a local server in December 2026:
+Lighthouse scores, measured on a local server in January 2027:
 
 | | Desktop | Mobile (simulated) |
 | --- | --- | --- |
-| Performance | 100 | 99 |
+| Performance | 100 | 97 |
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
-| First load | 362 KB | 362 KB |
+| First load | 363 KB | 363 KB |
 
 The site was tested in Chrome at widths from 320 to 2560 px. It uses standard features of current Edge, Firefox and Safari, but **has not been tested** in those browsers, on real phones or with a screen reader.
 

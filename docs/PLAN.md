@@ -49,7 +49,7 @@ Measured locally with Lighthouse. Mobile is simulated, not a real phone.
 - [x] **Find the cause of the freeze.** Time each part of the 3D setup.
 - [x] **Show a still bottle first.** Render it from the 3D scene and save it in `images/`.
 - [x] **Load the 3D in stages.** Fade it in over the still image.
-- [x] **Add a sticky menu.** Logo, links and a live "Samples (0)" count. It hides on scroll down and returns on scroll up.
+- [x] **Add a sticky menu.** Logo, links and a live "Samples (0)" count. It first hid on scroll down. Since January 2027 it always stays on screen.
 - [x] **Rewrite the text.** Use simple, elegant wording that tells a first-time visitor what Halvard is and explains the hours. See [New text](#new-text).
 - [x] **Clean up.** Add a favicon, remove "(placeholder price)" from the page, and replace the "Demo shop" line with a "Concept project" note in the footer.
 - [x] **Test and compare.** Take before and after screenshots and scores.
@@ -301,6 +301,13 @@ The new images load only when the visitor scrolls near them.
 | Page size on first load | 362 KB | 362 KB |
 
 The mobile score rose from 78 mainly because the 3D setup now waits until the opening has played. The work is still there: with the processor slowed down four times, its longest pause is about 0.2 s, and the live bottle appears after about 4 s. Until then the still bottle is shown.
+
+## Added after the plan
+
+- [x] **Your name on the bottle.** A name typed in the perfume switcher is printed on all three 3D labels.
+- [x] **Case study.** "How it was made", on its own page, linked from The House and the footer.
+- [x] **Moving preview in the README**
+- [x] **Menu always on screen**
 
 ## Rules for every step
 

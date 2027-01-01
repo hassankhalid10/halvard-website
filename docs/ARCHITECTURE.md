@@ -36,7 +36,7 @@ The page scripts load in this order with `defer`. They share one global object, 
 | `shop.js` | Sample vials, order form, every sample button | `syncSelection`, `bottlePrice` |
 | `switcher.js` | State, controls and texts of the perfume switcher | `switcher` |
 | `finder.js` | "Find your hour" | |
-| `nav.js` | Menu | |
+| `nav.js` | Menu: always on screen, shaded while scrolling and solid after the perfumes | |
 | `reveal.js` | Plays an entrance when a section comes into view | |
 | `story.js` | Stage, story texts, version without 3D, starting the 3D scene | |
 
@@ -53,6 +53,8 @@ The page scripts load in this order with `defer`. They share one global object, 
 | `index.js` | Camera, placement, sizing and the render loop |
 
 In `css/`, `base.css` holds the variables and shared styles. Every other file styles the section it is named after.
+
+`making.html`, the case study, is a separate page. It uses `base.css`, `making.css` and `reveal.js` only, and loads no 3D.
 
 ## How the page loads
 
@@ -92,6 +94,12 @@ On every frame, `updateRooms` fades the texts and returns which look is being le
 `story.js` reads them on every frame. `direct` in `js/scene/index.js` then decides the timing of each part: the bottle drains, turns once, changes its cap, glass and label while it faces away, and refills.
 
 If the visitor chooses again during a switch, the current one speeds up and the latest choice follows. Perfumes in between are skipped.
+
+### The name on the bottle
+
+`switcher.js` keeps what the visitor types in `switcher.owner`. On every frame the scene compares it with what each label has, and `printOwner` in `bottle.js` prints at most one outdated label: the one on show first, then the others. Printing one only when it was needed caused a pause in the middle of a switch.
+
+The name is never saved or sent. The field is hidden without 3D, because it can't be printed on a still image.
 
 ## The 3D scene
 
@@ -135,6 +143,7 @@ There are no automated tests in this repository. After a change, check these by 
 - Open `index.html` with a double-click. The console should be empty.
 - Reload and watch the opening. The bottle should not jump when 3D takes over.
 - Scroll through the story at 1440 px and 390 px wide. Text should stay clear of the bottle.
+- Type a name, then switch perfumes. It should be on all three bottles, and disappear when the field is cleared.
 - Switch perfumes quickly with the buttons, arrow keys and a swipe. Bottle, text and background should always match.
 - Add and remove samples in every section. The menu count and total should follow.
 - Use the page with only the keyboard.
