@@ -212,6 +212,13 @@
   grid-column: 1 / -1;
   max-width: 390px;
 }
+/* Ends before the glass, which is 1.02 units from the middle. --unit is the same as in .still. */
+@container (min-width: 901px) {
+  .panel.intro > div {
+    --unit: calc(min(94cqh, 70cqw) * 0.2362);
+    max-width: min(390px, 50cqw - 1.02 * var(--unit) - var(--pad) - 20px);
+  }
+}
 .panel.intro h1 {
   font-size: clamp(28px, 2.4vw, 36px);
 }
