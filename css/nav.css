@@ -1,4 +1,4 @@
-/* Menu, fixed to the top. js/nav.js adds .solid after the story and .away while scrolling down. */
+/* Menu, fixed to the top. js/nav.js adds .scrolled once the page moves and .solid after the perfumes. */
 .nav {
   position: fixed;
   inset: 0 0 auto;
@@ -11,7 +11,6 @@
   color: #f1ebdf;
   border-bottom: 1px solid transparent;
   transition:
-    transform 0.45s var(--ease),
     background-color 0.3s,
     border-color 0.3s;
 }
@@ -20,8 +19,19 @@
   background: var(--black);
   border-color: rgb(198 161 91 / 0.35);
 }
-.nav.away {
-  transform: translateY(-101%);
+/* A shade that keeps the links readable where the bottle or a giant word passes under them. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgb(9 9 10 / 0.82) 30%, rgb(9 9 10 / 0.5) 65%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.nav.scrolled:not(.solid, .menu-open)::before {
+  opacity: 1;
 }
 .nav a,
 .nav button {
