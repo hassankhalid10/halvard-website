@@ -34,7 +34,7 @@ To use a local server instead, run one of these inside the folder:
 | **Find your hour** | Drag a slider through the night. The sky darkens, the bottle empties and the page recommends a perfume. |
 | **The House** | The idea behind the brand, with close-ups of the cap, glass and perfume. |
 | **Samples** | A gift box opens to show three vials. Choosing one fills it and closes its cap. The total and every sample button on the page stay in step. |
-| **How it was made** | A case study on its own page, `making.html`: the idea, four problems and how they were solved, and the results. |
+| **How it was made** | A case study on its own page, `making.html`: the idea, how it works, and the results. |
 
 Also built in:
 

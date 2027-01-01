@@ -131,7 +131,7 @@ h3 {
   margin-top: clamp(28px, 3vw, 44px);
 }
 
-/* ---------- The four problems ---------- */
+/* ---------- How it works ---------- */
 
 .case {
   display: grid;
@@ -225,26 +225,6 @@ code {
   transform: scaleX(0);
 }
 
-/* ---------- Small things ---------- */
-
-.small {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 0 clamp(24px, 4vw, 64px);
-  margin-top: clamp(28px, 4vw, 52px);
-  list-style: none;
-}
-.small li {
-  padding: 22px 0 26px;
-  border-top: 1px solid #8d8a82;
-}
-.small h3 {
-  font-size: 24px;
-}
-.small p {
-  margin-top: 8px;
-}
-
 /* ---------- Results ---------- */
 
 table {
@@ -256,7 +236,7 @@ table {
 th,
 td {
   padding: 16px 12px 16px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #8d8a82;
   text-align: left;
   font-weight: 400;
 }
@@ -270,7 +250,7 @@ td {
   font: 400 clamp(24px, 2.6vw, 38px) / 1.1 var(--big);
 }
 td:last-child {
-  color: #f6dba4;
+  color: #7a4a12;
 }
 .note {
   max-width: 38em;
@@ -280,14 +260,6 @@ td:last-child {
 
 /* ---------- End ---------- */
 
-.limits {
-  margin-top: clamp(24px, 3vw, 40px);
-  max-width: 38em;
-  padding-left: 1.1em;
-}
-.limits li {
-  padding: 5px 0;
-}
 .links {
   display: flex;
   flex-wrap: wrap;

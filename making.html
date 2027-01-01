@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>How Halvard was made</title>
-  <meta name="description" content="The decisions behind Halvard, a concept perfume site built around one live 3D bottle: the idea, four problems and how they were solved, and the results.">
+  <meta name="description" content="The decisions behind Halvard, a concept perfume site built around one live 3D bottle: the idea, how it works, and the results.">
   <meta name="theme-color" content="#15181a">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
@@ -62,30 +62,26 @@
       <p class="after">As you scroll, the bottle drains from one hour to the next. The page shows the idea, so it doesn’t need to explain it.</p>
     </section>
 
-    <section class="part" aria-labelledby="problemsTitle">
-      <h2 id="problemsTitle">Four problems worth solving</h2>
+    <section class="part" aria-labelledby="worksTitle">
+      <h2 id="worksTitle">How it works</h2>
 
       <article class="case">
         <p class="number" aria-hidden="true">01</p>
-        <h3>The page froze while it loaded</h3>
+        <h3>It loads without freezing</h3>
         <dl>
-          <dt>Problem</dt>
-          <dd>The 3D bottle looked right, but the page stopped responding for 1.1 seconds while it loaded, and for over 4 seconds on a simulated phone.</dd>
-          <dt>What was done</dt>
-          <dd>Timing each part showed that the shape of the bottle was not the cause. The browser was busy preparing the glass materials. That work now runs in the background, and a still picture of the bottle is shown until the live one is ready.</dd>
+          <dt>How it’s done</dt>
+          <dd>The glass materials are prepared in the background, and a still picture of the bottle is shown until the live one is ready.</dd>
           <dt>Result</dt>
-          <dd><b class="stat">1.1 s <span aria-hidden="true">→</span><span class="sr-only">to</span> 0.1 s</b>The longest freeze while loading. On the simulated phone it fell from over 4 seconds to about 0.2. The glass didn’t have to be made simpler.</dd>
+          <dd><b class="stat">0.1 s</b>The longest pause while loading. On a simulated phone it is about 0.2 seconds.</dd>
         </dl>
       </article>
 
       <article class="case">
         <p class="number" aria-hidden="true">02</p>
-        <h3>There were no product photographs</h3>
+        <h3>Every picture comes from the 3D bottle</h3>
         <dl>
-          <dt>Problem</dt>
-          <dd>A perfume page needs pictures of bottles, sample vials and close-ups. None existed.</dd>
-          <dt>What was done</dt>
-          <dd>Every product picture on the site was made from the site’s own 3D bottle.</dd>
+          <dt>How it’s done</dt>
+          <dd>The bottles, sample vials and close-ups were all made from the site’s own 3D bottle, so no photo shoot was needed.</dd>
           <dt>Result</dt>
           <dd>The still bottle and the live bottle match and stand in the same place, so one fades into the other without a jump.</dd>
         </dl>
@@ -93,11 +89,9 @@
 
       <article class="case">
         <p class="number" aria-hidden="true">03</p>
-        <h3>Three perfumes had to feel different</h3>
+        <h3>Each perfume has its own look</h3>
         <dl>
-          <dt>Problem</dt>
-          <dd>Three bottles of the same shape can look like one product in three colours.</dd>
-          <dt>What was done</dt>
+          <dt>How it’s done</dt>
           <dd>
             Each perfume has its own liquid, glass, cap, label, light and ingredients. Choosing one plays a change that takes 1.4 seconds. The cap, glass and label change while the bottle faces away, so the swap is never seen.
             <div class="timeline" data-reveal>
@@ -119,31 +113,17 @@
 
       <article class="case">
         <p class="number" aria-hidden="true">04</p>
-        <h3>It had to open with a double-click</h3>
+        <h3>It opens with a double-click</h3>
         <dl>
-          <dt>Problem</dt>
-          <dd>The site must work from a folder, with no server, nothing to install and no internet.</dd>
-          <dt>What was done</dt>
-          <dd>There is no framework and no build step. Three.js and the fonts are stored in the project. The big words and the labels are drawn in the browser, because a page opened from a folder can’t use pictures as 3D textures.</dd>
+          <dt>How it’s done</dt>
+          <dd>The site works from a folder, with no server, nothing to install and no internet. There is no framework and no build step. Three.js and the fonts are stored in the project. The big words and the labels are drawn in the browser, because a page opened from a folder can’t use pictures as 3D textures.</dd>
           <dt>Result</dt>
           <dd>Download the folder, double-click <code>index.html</code>, and everything works, including the 3D bottle.</dd>
         </dl>
       </article>
     </section>
 
-    <section class="part light" aria-labelledby="smallTitle">
-      <h2 id="smallTitle">Small things that took time</h2>
-      <ul class="small">
-        <li><h3>A label the liquid never crosses</h3><p>The name on the bottle sits between the marks for 9 pm and 1 am, so the liquid line never rests across it.</p></li>
-        <li><h3>Your name on the glass</h3><p>The label is drawn by code, not loaded from a picture. A name typed by the visitor is printed on all three bottles.</p></li>
-        <li><h3>A bottle that fits every phone</h3><p>In the story, the bottle takes the space left above the text at every hour, on screens down to 320 pixels wide.</p></li>
-        <li><h3>The same story without 3D</h3><p>Where 3D isn’t available, a still bottle drains from hour to hour, with the same words and text.</p></li>
-        <li><h3>Less motion when asked</h3><p>With “reduce motion” switched on in the system settings, nothing moves by itself and changes happen at once.</p></li>
-        <li><h3>Every control works by keyboard</h3><p>Perfumes change with the arrow keys. Each new perfume, and each sample with its total, is announced to screen readers.</p></li>
-      </ul>
-    </section>
-
-    <section class="part" aria-labelledby="resultsTitle">
+    <section class="part light" aria-labelledby="resultsTitle">
       <h2 id="resultsTitle">Results</h2>
       <table>
         <thead>
@@ -157,15 +137,6 @@
         </tbody>
       </table>
       <p class="note">Scores are from Lighthouse, out of 100, on a local server. The phone is simulated. The page grew because it now loads a still picture of the bottle first.</p>
-    </section>
-
-    <section class="part light" aria-labelledby="limitsTitle">
-      <h2 id="limitsTitle">What it doesn’t do</h2>
-      <ul class="limits">
-        <li>The order form sends nothing. Halvard is a concept, not a shop.</li>
-        <li>It was tested in Chrome. It has not been tested in Safari or Firefox, on real phones or with a screen reader.</li>
-        <li>The tobacco leaves and resin drops still look a little like plastic.</li>
-      </ul>
       <p class="links">
         <a class="btn" href="index.html">See the site</a>
         <a class="plain" href="https://github.com/hassankhalid10/halvard-website">Read the code on GitHub</a>
