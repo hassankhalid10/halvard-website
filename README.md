@@ -39,7 +39,7 @@ To use a local server instead, run one of these inside the folder:
 Also built in:
 
 - **Fast start.** A still image of the bottle shows first. The 3D scene prepares in the background and fades in over it.
-- **Works without 3D.** If WebGL is missing or a 3D file fails to load, the still image tells the same story.
+- **Works without 3D.** If WebGL is missing or a 3D file fails to load, a still picture of the bottle drains from hour to hour instead, with the same text.
 - **Accessible.** It has keyboard controls, visible focus, a skip link and announced results, and it follows the "reduce motion" system setting.
 - **Responsive.** Layouts go down to 320 px wide, and cover phones held sideways.
 
@@ -82,7 +82,7 @@ Lighthouse scores, measured on a local server in January 2027:
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 100 | 100 |
-| First load | 363 KB | 363 KB |
+| First load | 369 KB | 369 KB |
 
 The site was tested in Chrome at widths from 320 to 2560 px. It uses standard features of current Edge, Firefox and Safari, but **has not been tested** in those browsers, on real phones or with a screen reader.
 
