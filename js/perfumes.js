@@ -1,8 +1,7 @@
 /*
  * Everything about the three perfumes: names, texts, prices and looks.
  *
- * To add a perfume, add an entry here, a stop to each path in
- * js/scene/ingredients.js, and its two images in images/.
+ * To add a perfume, follow "Adding a fourth perfume" in docs/CUSTOMISING.md.
  */
 (() => {
   const PERFUMES = [
