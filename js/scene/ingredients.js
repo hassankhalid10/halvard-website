@@ -333,7 +333,8 @@
 
   /**
    * Each path has one stop per look, the four rooms and then the three perfumes: [x, y, z, size].
-   * x and y are fractions of the visible half-width and half-height.
+   * x and y are fractions of the visible half-width and half-height, before a close-up.
+   * `small` replaces a stop on small screens, where the camera moves in less.
    */
   const createItems = (leaf) => [
     {
@@ -407,11 +408,12 @@
         hidden(-0.5, -1.6, 1),
         hidden(-0.5, -1.6, 1),
         hidden(-0.5, -1.6, 1),
-        [-0.12, 0.58, 1.1, 1],
+        [0.1, -0.65, 1.1, 0.7],
         hidden(0.9, 1.6, 1),
         hidden(0.9, 1.6, 1),
         [0.58, 0.44, 1.1, 0.95],
       ],
+      small: { 3: [-0.12, 0.58, 1.1, 1] },
       rotation: [0.3, 0.6, 0.1],
     },
     {
@@ -420,11 +422,12 @@
         hidden(0.8, -1.6, 1),
         hidden(0.8, -1.6, 1),
         hidden(0.8, -1.6, 1),
-        [0.9, -0.5, 1.3, 1.15],
+        [-0.13, 0.1, 0.4, 0.8],
         hidden(0.4, 1.6, 0.6),
         hidden(0.4, 1.6, 0.6),
         [0.36, 0.5, 0.4, 0.8],
       ],
+      small: { 3: [0.9, -0.5, 1.3, 1.15] },
       rotation: [0.9, 0.1, 0.4],
     },
   ];
@@ -438,11 +441,13 @@
       objects: items.map((item) => item.object),
 
       update({ from, to, items: progress }, { time, still, parallax, small, halfWidth, halfHeight }) {
-        items.forEach(({ object, path, rotation }, index) => {
+        items.forEach(({ object, path, small: smallStops, rotation }, index) => {
+          const stopAt = (look) => (small && smallStops?.[look]) || path[look];
+          const end = stopAt(to);
           // Stagger the items slightly so they don't all move together.
           const eased = smoothstep(progress * 1.25 - (index % 3) * 0.1, 0, 1);
-          const [x, y, z, size] = path[from].map((value, axis) =>
-            lerp(value, path[to][axis], eased),
+          const [x, y, z, size] = stopAt(from).map((value, axis) =>
+            lerp(value, end[axis], eased),
           );
 
           const scale = size * (small ? 0.52 : 0.85);
