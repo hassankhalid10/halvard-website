@@ -72,25 +72,153 @@
     return group;
   }
 
-  /** A curved, slightly rippled tobacco leaf. */
-  function createLeaf() {
-    const geometry = new THREE.PlaneGeometry(1, 1, 24, 24);
+  const LEAF_VEINS = 9; // side veins on each half of a leaf
+  const VEIN_SLANT = 2.2; // how far they climb towards the tip, in gaps between veins
+
+  /** Random numbers that are the same on every visit. */
+  function createRandom(seed) {
+    let state = seed;
+    return () => {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    };
+  }
+
+  /**
+   * Draws the surface of a cured tobacco leaf: its colours, and its height for the bump
+   * map. Both are drawn here because WebGL can't read image files from a folder.
+   */
+  function drawLeafTextures() {
+    const width = 512;
+    const height = 1024;
+    const random = createRandom(7);
+    const createSheet = (fill) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.fillStyle = fill;
+      context.fillRect(0, 0, width, height);
+      context.lineCap = 'round';
+      return context;
+    };
+    const color = createSheet('#80491f');
+    const bump = createSheet('#808080');
+
+    // Uneven curing: soft patches, then small specks.
+    const patches = ['#a8692f', '#4f2810', '#8f5526', '#6a3714', '#b57a3c'];
+    for (let i = 0; i < 90; i++) {
+      const x = random() * width;
+      const y = random() * height;
+      const radius = 30 + random() * 110;
+      const patch = color.createRadialGradient(x, y, 0, x, y, radius);
+      const tint = patches[i % patches.length];
+      patch.addColorStop(0, `${tint}70`);
+      patch.addColorStop(1, `${tint}00`);
+      color.fillStyle = patch;
+      color.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    for (let i = 0; i < 1500; i++) {
+      const x = random() * width;
+      const y = random() * height;
+      const size = 1 + random() * 3;
+      color.fillStyle = random() > 0.4 ? 'rgb(48 22 8 / 0.28)' : 'rgb(205 150 86 / 0.22)';
+      color.fillRect(x, y, size, size);
+      bump.fillStyle = random() > 0.5 ? 'rgb(255 255 255 / 0.12)' : 'rgb(0 0 0 / 0.14)';
+      bump.fillRect(x, y, size * 3, size * 3);
+    }
+
+    /** One line on both sheets: a pale ridge with a shadow beside it. */
+    const drawVein = (points, thickness, strength) => {
+      const trace = (context, style, lineWidth, shift) => {
+        context.strokeStyle = style;
+        context.lineWidth = lineWidth;
+        context.beginPath();
+        points.forEach(([x, y]) => context.lineTo(x, y + shift));
+        context.stroke();
+      };
+      trace(color, `rgb(44 20 7 / ${0.5 * strength})`, thickness * 2.2, thickness);
+      trace(color, `rgb(206 152 88 / ${0.75 * strength})`, thickness, 0);
+      trace(bump, `rgb(0 0 0 / ${0.35 * strength})`, thickness * 3, 0);
+      trace(bump, `rgb(255 255 255 / ${0.9 * strength})`, thickness, 0);
+    };
+
+    const middle = width / 2;
+    for (const side of [-1, 1]) {
+      for (let vein = 0; vein < LEAF_VEINS; vein++) {
+        const points = [];
+        for (let step = 0; step <= 12; step++) {
+          const across = step / 12;
+          const along = (vein + VEIN_SLANT * across) / LEAF_VEINS;
+          points.push([middle + side * across * middle, (1 - along) * height + random() * 5]);
+        }
+        drawVein(points, 3.5, 0.8);
+        // Fine veins that branch off towards the next one.
+        for (let branch = 1; branch < 12; branch++) {
+          const [x, y] = points[branch];
+          const bend = (random() - 0.5) * 30;
+          drawVein([[x, y], [x + bend, y - 50], [x + bend * 0.4, y - 105]], 1.2, 0.4);
+        }
+      }
+    }
+    drawVein([[middle, height], [middle, 0]], 11, 1);
+
+    const createTexture = ({ canvas }) => {
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = 4;
+      return texture;
+    };
+    const map = createTexture(color);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return { map, bumpMap: createTexture(bump) };
+  }
+
+  /** The dry, matt surface that all the leaves share. */
+  const createLeafMaterial = (textures) =>
+    new THREE.MeshStandardMaterial({
+      ...textures,
+      bumpScale: 2.5,
+      side: THREE.DoubleSide,
+      roughness: 0.82,
+      envMapIntensity: 0.75,
+    });
+
+  /** A dried tobacco leaf: pointed, creased along its veins, with curled and uneven edges. */
+  function createLeaf(material, { seed, curl, twist, bend }) {
+    const geometry = new THREE.PlaneGeometry(1, 1, 48, 96);
     const positions = geometry.attributes.position;
     for (let i = 0; i < positions.count; i++) {
       const across = positions.getX(i) * 2; // -1 to 1
-      const along = positions.getY(i) + 0.5; // 0 to 1
-      const taper = Math.pow(clamp(along * 0.94 + 0.03, 0, 1), 0.72);
-      const halfWidth = 0.42 * Math.pow(Math.sin(Math.PI * taper), 0.7);
-      const x = across * halfWidth;
-      const curl = 0.9 * x * x + 0.28 * (along - 0.5) ** 2;
-      const ripple = 0.05 * Math.sin(across * 3 + along * 5);
-      positions.setXYZ(i, x, (along - 0.5) * 0.95, curl + ripple);
+      const along = positions.getY(i) + 0.5; // 0 at the stem, 1 at the tip
+      const side = Math.abs(across);
+
+      const blade = clamp((along - 0.07) / 0.93, 0, 1);
+      const outline = 1.75 * Math.pow(blade, 0.62) * Math.pow(1 - blade, 0.9);
+      const edge =
+        1 + 0.05 * Math.sin(along * 23 + seed + across) + 0.035 * Math.sin(along * 51 + seed * 3);
+      const halfWidth = 0.35 * outline * edge + 0.013 * (1 - along);
+
+      // The leaf folds at the middle, puffs up between the veins and rolls in at the edges.
+      const between = along * LEAF_VEINS - side * VEIN_SLANT;
+      const puff = -0.016 * Math.cos(between * Math.PI * 2) * Math.sin(Math.PI * side);
+      const crumple =
+        0.022 * side * Math.sin(along * 17 + across * 4 + seed) +
+        0.03 * side * side * Math.sin(along * 29 + seed * 2);
+      const roll = side * side * curl * (1 + 0.5 * Math.sin(along * 6 + seed + across));
+      const flatX = across * halfWidth * Math.cos(roll * 0.9);
+      const flatZ = halfWidth * (0.3 * side + 0.75 * side * Math.sin(roll)) + (puff + crumple) * outline;
+
+      const turn = twist * (along - 0.5);
+      const lengthwise = bend * (along - 0.5) ** 2 + 0.03 * Math.sin(along * 7 + seed);
+      positions.setXYZ(
+        i,
+        flatX * Math.cos(turn) - flatZ * Math.sin(turn) + 0.05 * Math.sin(along * 3 + seed),
+        (along - 0.5) * 1.2,
+        flatX * Math.sin(turn) + flatZ * Math.cos(turn) + lengthwise,
+      );
     }
     geometry.computeVertexNormals();
-    return new THREE.Mesh(
-      geometry,
-      createMaterial('#74441c', { side: THREE.DoubleSide, roughness: 0.55, clearcoat: 0.25 }),
-    );
+    return new THREE.Mesh(geometry, material);
   }
 
   function createPeppercorns() {
@@ -113,17 +241,89 @@
     return group;
   }
 
-  function createResin(radius) {
-    return new THREE.Mesh(
-      createLump(radius, 0.09, 1.5, 32),
-      createMaterial('#8a3f0c', {
-        roughness: 0.12,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
-        emissive: '#4a1c02',
-        emissiveIntensity: 0.5,
-      }),
-    );
+  /**
+   * A drop of amber resin. The shader follows the view into the drop: thin parts glow
+   * like honey, thick parts turn deep red, and cloudy swirls float inside. Real
+   * transmission would show only the dark background behind it.
+   */
+  function createResin(radius, seed) {
+    const geometry = createLump(radius, 0.075, 1.5, 48);
+    geometry.scale(0.88, 1.14, 0.8);
+
+    const material = createMaterial('#1c0802', {
+      roughness: 0.2,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 0.55,
+      emissive: '#fff',
+    });
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.resin = { value: new THREE.Vector2(radius, seed) };
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform vec2 resin; // radius, seed
+          varying vec3 vInside, vEye;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vInside = position / resin.x;
+          vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz / resin.x;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform vec2 resin;
+          varying vec3 vInside, vEye;
+
+          float swirl(vec3 p) {
+            p += .55 * sin(p.yzx * 2.1 + resin.y);
+            p += .3 * sin(p.zxy * 4.3);
+            p += .12 * sin(p.yzx * 9.7);
+            return .5 + .5 * sin(p.x * 3.4 + p.y * 1.9) * sin(p.y * 3.1 - p.z * 2.3);
+          }
+
+          // A few bubbles and specks, at most one per cell of a grid.
+          float speck(vec3 p) {
+            vec3 cell = floor(p * 3.2);
+            vec3 random = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)),
+              dot(cell, vec3(269.5, 183.3, 246.1)), dot(cell, vec3(113.5, 271.9, 124.6))) + resin.y) * 43758.5);
+            float distance = length(fract(p * 3.2) - .25 - .5 * random);
+            return step(.6, random.x) * smoothstep(.17, .07, distance);
+          }`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          // Small dents: a raw drop is never polished.
+          vec3 dents = sin(vInside.yzx * 7. + 2. * sin(vInside.zxy * 5. + resin.y));
+          normal = normalize(normal + .13 * dents + .05 * sin(vInside.zxy * 23. + dents * 3.));`,
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `vec3 inward = normalize(normalize(vInside - vEye) - .5 * normalize(vInside));
+          float depth = clamp(-2. * dot(inward, vInside), 0., 2.2);
+          float cloud = 0.;
+          float specks = 0.;
+          for (int i = 0; i < 10; i++) {
+            float along = (float(i) + .5) / 10.;
+            vec3 inside = vInside + inward * depth * along;
+            cloud += smoothstep(.5, .85, swirl(inside)) * (1. - .6 * along) * .2;
+            specks = max(specks, speck(inside) * (1. - .7 * along));
+          }
+          cloud = min(cloud, 1.);
+          // The light comes from the upper left, so it gathers at the lower right.
+          float gathered = pow(max(dot(normal, normalize(vec3(.5, -.62, .45))), 0.), 1.6);
+          vec3 honey = vec3(1., .62, .2) * exp(-depth * vec3(.32, 1.15, 2.6));
+          totalEmissiveRadiance = honey * (.16 + 1.15 * gathered) * (1. - .8 * cloud) * (1. - .6 * specks)
+            + vec3(.42, .15, .03) * cloud * (.12 + .8 * gathered)
+            + vec3(.6, .32, .1) * specks * gathered * .5;`,
+        );
+    };
+    return new THREE.Mesh(geometry, material);
   }
 
   /* ---------- Placement ---------- */
@@ -135,7 +335,7 @@
    * Each path has one stop per look, the four rooms and then the three perfumes: [x, y, z, size].
    * x and y are fractions of the visible half-width and half-height.
    */
-  const createItems = () => [
+  const createItems = (leaf) => [
     {
       object: createPeel(),
       path: [
@@ -163,7 +363,7 @@
       rotation: [0.2, 0.4, 0],
     },
     {
-      object: createLeaf(),
+      object: createLeaf(leaf, { seed: 1, curl: 0.9, twist: 0.7, bend: 0.5 }),
       path: [
         [0.8, 0.5, -1.2, 0.7],
         hidden(0.6, -1.5, 1),
@@ -176,7 +376,7 @@
       rotation: [-0.5, 0.5, 0.6],
     },
     {
-      object: createLeaf(),
+      object: createLeaf(leaf, { seed: 4, curl: 1.2, twist: -0.9, bend: 0.7 }),
       path: [
         hidden(-1, -1.5, 0),
         hidden(-1, -1.5, 0),
@@ -189,7 +389,7 @@
       rotation: [-0.7, -0.3, -0.9],
     },
     {
-      object: createLeaf(),
+      object: createLeaf(leaf, { seed: 8, curl: 0.7, twist: 1.1, bend: -0.5 }),
       path: [
         hidden(0, -1.6, -1),
         hidden(0, -1.6, -1),
@@ -202,7 +402,7 @@
       rotation: [0.8, 0.2, 1.8],
     },
     {
-      object: createResin(0.3),
+      object: createResin(0.3, 1),
       path: [
         hidden(-0.5, -1.6, 1),
         hidden(-0.5, -1.6, 1),
@@ -215,7 +415,7 @@
       rotation: [0.3, 0.6, 0.1],
     },
     {
-      object: createResin(0.22),
+      object: createResin(0.22, 5),
       path: [
         hidden(0.8, -1.6, 1),
         hidden(0.8, -1.6, 1),
@@ -230,9 +430,11 @@
   ];
 
   function createIngredients() {
-    const items = createItems();
+    const leafTextures = drawLeafTextures();
+    const items = createItems(createLeafMaterial(leafTextures));
 
     return {
+      textures: Object.values(leafTextures),
       objects: items.map((item) => item.object),
 
       update({ from, to, items: progress }, { time, still, parallax, small, halfWidth, halfHeight }) {

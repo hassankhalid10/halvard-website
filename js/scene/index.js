@@ -424,8 +424,8 @@
 
     await prepareShaders(renderer, scene, camera);
     resize();
-    // Send the words and labels to the graphics card now, so the first switch is smooth.
-    for (const texture of [...backdrop.textures, ...bottle.labels]) {
+    // Send the words, labels and leaves to the graphics card now, so the first switch is smooth.
+    for (const texture of [...backdrop.textures, ...bottle.labels, ...ingredients.textures]) {
       await pause();
       renderer.initTexture(texture);
     }
