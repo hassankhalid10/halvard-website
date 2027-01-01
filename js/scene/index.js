@@ -388,7 +388,8 @@
 
     function loop(now) {
       if (!running) return;
-      drawFrame(now, Math.min(MAX_FRAME, (now - lastTime) / 1000 || FIRST_FRAME));
+      // The first frame can carry a time from just before the loop started, so never go below 0.
+      drawFrame(now, clamp((now - lastTime) / 1000 || FIRST_FRAME, 0, MAX_FRAME));
       lastTime = now;
       requestAnimationFrame(loop);
     }
