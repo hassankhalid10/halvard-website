@@ -313,6 +313,36 @@
     margin: 0 0 28px;
   }
 }
+/* Phones: room for the whole hint in the name box. */
+@media (max-width: 420px) {
+  .engrave {
+    gap: 10px;
+  }
+  .engrave span {
+    flex-basis: 7em;
+  }
+  .engrave input {
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 365px) {
+  .engrave input {
+    font-size: 18px;
+  }
+}
+@media (max-width: 339px) {
+  .engrave {
+    gap: 8px;
+  }
+  .engrave span {
+    font-size: 15px;
+  }
+  .engrave input {
+    font-size: 16px;
+  }
+}
 @media (max-width: 900px) and (max-height: 720px) {
   #perfumesTitle {
     visibility: hidden;
