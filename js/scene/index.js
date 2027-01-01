@@ -56,6 +56,13 @@
     { focus: [0, -1.2], screen: [0.12, -0.24], distance: 8.1 },
   ];
 
+  // On phones an hour's bottle stands between the menu and its text, in pixels from the top.
+  const PHONE = 520; // px, matches the breakpoint in story.css
+  const PHONE_TOP = 62;
+  const PHONE_GAP = 8;
+  const BOTTLE_HEIGHT = 3.3; // in bottle units, with room for the tilt
+  const BOTTLE_FOOT = 1.32; // from the centre of the bottle down
+
   // The still image is this many bottle units wide, with the centre of the bottle this far down.
   const STILL_WIDTH = 2.4;
   const STILL_CENTRE = 2;
@@ -169,8 +176,9 @@
 
     /* ---------- Sizing ---------- */
 
-    const view = { width: 0, height: 0, small: false, fit: 1, first: null };
+    const view = { width: 0, height: 0, small: false, fit: 1, first: null, floors: [] };
     const stillImage = stage.querySelector('.still');
+    const panels = [...stage.querySelectorAll('.panel')];
 
     /** The placement that puts the 3D bottle exactly over the still image. */
     function measureStill() {
@@ -186,6 +194,31 @@
         tilt: 0,
         scale: scale / view.fit,
       };
+    }
+
+    /** On phones, makes a bottle smaller and higher where it would stand on the text. */
+    function keepAboveText(placement, floor) {
+      if (!floor) return placement;
+      const perPixel = (2 * halfHeightAt(CAMERA_DISTANCE)) / view.height;
+      const room = (floor - PHONE_TOP) * perPixel;
+      const scale = Math.min(view.fit * placement.scale, room / BOTTLE_HEIGHT);
+      const lowest = halfHeightAt(CAMERA_DISTANCE) - floor * perPixel + (DROP + BOTTLE_FOOT) * scale;
+      return {
+        ...placement,
+        scale: scale / view.fit,
+        y: Math.max(placement.y, lowest / halfHeightAt(CAMERA_DISTANCE)),
+      };
+    }
+
+    /** The same for a close-up: the camera stays further back and lower. */
+    function keepCloseUpAboveText(closeUp, floor, scale) {
+      if (!floor) return closeUp;
+      const perHalfHeight = (BOTTLE_HEIGHT * scale * view.height) / 2 / (floor - PHONE_TOP);
+      const distance = Math.max(closeUp.distance, perHalfHeight / halfHeightAt(1));
+      const halfHeight = halfHeightAt(distance);
+      const lowest = 1 - (2 * floor) / view.height + ((BOTTLE_FOOT + closeUp.focus[1]) * scale) / halfHeight;
+      const [x, y] = closeUp.screen;
+      return { ...closeUp, distance, screen: [x, Math.max(y, lowest)] };
     }
 
     function resize() {
@@ -205,6 +238,9 @@
         ? Math.min(0.7, camera.aspect * 1.08)
         : Math.min(0.94, camera.aspect * 0.7);
       view.first = measureStill();
+      view.floors = panels.map((panel, room) =>
+        room > 0 && width <= PHONE ? panel.offsetTop - PHONE_GAP : 0,
+      );
       camera.updateProjectionMatrix();
       backdrop.resize(view, pixelRatio);
     }
@@ -235,7 +271,10 @@
     /** Moves the bottle for a transition and returns where it ended up. */
     function placeBottle({ from, to, progress, turn }, { time, still, halfWidth, halfHeight }) {
       const placements = view.small ? SMALL_PLACEMENTS : PLACEMENTS;
-      const placeOf = (look) => placements[Math.min(look, firstPerfume)] ?? view.first;
+      const placeOf = (look) => {
+        const placement = placements[Math.min(look, firstPerfume)];
+        return placement ? keepAboveText(placement, view.floors[look]) : view.first;
+      };
       const start = placeOf(from);
       const end = placeOf(to);
       const between = (key) => lerp(start[key], end[key], progress);
@@ -262,9 +301,10 @@
     /** Moves the camera in on the bottle and out again as each hour passes. */
     function placeCamera(placed, still) {
       const room = Math.round(position);
-      const closeUp = (view.small ? SMALL_CLOSE_UPS : CLOSE_UPS)[room];
+      const planned = (view.small ? SMALL_CLOSE_UPS : CLOSE_UPS)[room];
       camera.position.set(0, 0, CAMERA_DISTANCE);
-      if (!closeUp || still) return;
+      if (!planned || still) return;
+      const closeUp = keepCloseUpAboveText(planned, view.floors[room], placed.scale);
 
       const offset = position - room;
       const amount = smoothstep(offset, -0.42, 0.2) * (1 - smoothstep(offset, 0.2, 0.5));

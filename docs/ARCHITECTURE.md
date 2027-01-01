@@ -107,7 +107,7 @@ The name is never saved or sent. The field is hidden without 3D, because it can'
 
 **Liquid.** `fill(level, slope)` in `bottle-geometry.js` rebuilds the liquid on every frame, so its surface stays level while the bottle tilts. Scrolling and switching add to the slope, which makes it slosh.
 
-**Close-ups.** `placeCamera` moves the camera towards a point on the bottle while an hour is on screen, and back before the bottle crosses over. The backdrop travels with the camera, so the whole word stays readable.
+**Close-ups.** `placeCamera` moves the camera towards a point on the bottle while an hour is on screen, and back before the bottle crosses over. The backdrop travels with the camera, so the whole word stays readable. On phones, `keepAboveText` and `keepCloseUpAboveText` measure the text of each hour and keep the bottle above it.
 
 **Units.** Positions named `x` and `y` in the lists of placements and ingredients are fractions of half the visible width and height, from -1 to 1. This keeps them valid on any screen shape.
 
