@@ -310,3 +310,9 @@
     display: none;
   }
 }
+/* A phone on its side: the text of each hour stays in its own half, beside the bottle. */
+@media (min-width: 521px) and (max-width: 900px) and (max-height: 560px) {
+  .panel.late {
+    width: min(390px, 46%);
+  }
+}

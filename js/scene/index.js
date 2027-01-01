@@ -58,6 +58,7 @@
 
   // On phones an hour's bottle stands between the menu and its text, in pixels from the top.
   const PHONE = 520; // px, matches the breakpoint in story.css
+  const SIDEWAYS = 560; // px high, for a phone on its side: there the text stands beside the bottle
   const PHONE_TOP = 62;
   const PHONE_GAP = 8;
   const BOTTLE_HEIGHT = 3.3; // in bottle units, with room for the tilt
@@ -176,7 +177,7 @@
 
     /* ---------- Sizing ---------- */
 
-    const view = { width: 0, height: 0, small: false, fit: 1, first: null, floors: [] };
+    const view = { width: 0, height: 0, small: false, sideways: false, fit: 1, first: null, floors: [] };
     const stillImage = stage.querySelector('.still');
     const panels = [...stage.querySelectorAll('.panel')];
 
@@ -229,6 +230,7 @@
       view.width = width;
       view.height = height;
       view.small = width <= SMALL_SCREEN;
+      view.sideways = view.small && width > PHONE && height <= SIDEWAYS;
 
       const pixelRatio = Math.min(devicePixelRatio || 1, view.small ? 2 : 1.75);
       renderer.setPixelRatio(pixelRatio);
@@ -272,7 +274,9 @@
     function placeBottle({ from, to, progress, turn }, { time, still, halfWidth, halfHeight }) {
       const placements = view.small ? SMALL_PLACEMENTS : PLACEMENTS;
       const placeOf = (look) => {
-        const placement = placements[Math.min(look, firstPerfume)];
+        const room = Math.min(look, firstPerfume);
+        let placement = placements[room];
+        if (placement && view.sideways) placement = { ...placement, x: PLACEMENTS[room].x };
         return placement ? keepAboveText(placement, view.floors[look]) : view.first;
       };
       const start = placeOf(from);
@@ -301,7 +305,10 @@
     /** Moves the camera in on the bottle and out again as each hour passes. */
     function placeCamera(placed, still) {
       const room = Math.round(position);
-      const planned = (view.small ? SMALL_CLOSE_UPS : CLOSE_UPS)[room];
+      let planned = (view.small ? SMALL_CLOSE_UPS : CLOSE_UPS)[room];
+      if (planned && view.sideways) {
+        planned = { ...planned, screen: [CLOSE_UPS[room].screen[0], planned.screen[1]] };
+      }
       camera.position.set(0, 0, CAMERA_DISTANCE);
       if (!planned || still) return;
       const closeUp = keepCloseUpAboveText(planned, view.floors[room], placed.scale);
