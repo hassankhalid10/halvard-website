@@ -101,25 +101,47 @@
   }
 
   let paintedLook = -1;
+  let emptyBottle = null; // the same bottle without perfume, loaded when it is first needed
 
-  /** Without 3D, the page itself shows the look: background, word and still image. */
+  /**
+   * Drains the still bottle: below the level it shows the full picture, above it the
+   * empty one. The numbers are the height of the liquid in the picture, in percent.
+   */
+  function pourStill(level) {
+    const cut = 41 + (ROOMS[0].level - level) * 31.2;
+    const isFull = level === ROOMS[0].level;
+    if (!emptyBottle) {
+      if (isFull) return;
+      emptyBottle = new Image(still.width, still.height);
+      emptyBottle.className = 'still empty';
+      emptyBottle.alt = '';
+      emptyBottle.src = 'images/bottle-empty.webp';
+      still.after(emptyBottle);
+    }
+    emptyBottle.hidden = isFull;
+    emptyBottle.style.clipPath = `inset(0 0 ${100 - cut}% 0)`;
+    still.style.clipPath = isFull ? '' : `inset(${cut}% 0 0 0)`;
+  }
+
+  /** Without 3D, the page itself shows the look: background, word and still bottle. */
   function paintLook(index) {
     if (index === paintedLook) return;
     paintedLook = index;
     const look = LOOKS[index];
     const perfume = PERFUMES[index - FIRST_PERFUME];
-    const text = perfume ? look.title : ROOMS[0].title;
 
     stage.style.background = look.background;
     word.style.color = look.word;
-    if (word.textContent !== text) {
-      word.textContent = text;
+    word.classList.toggle('name', index === 0);
+    if (word.textContent !== look.title) {
+      word.textContent = look.title;
       const context = document.createElement('canvas').getContext('2d');
       context.font = '100px Marcellus, Optima, Georgia, serif';
-      word.style.setProperty('--ems', context.measureText(text).width / 100);
+      word.style.setProperty('--ems', context.measureText(look.title).width / 100);
     }
     const source = `images/${perfume ? perfume.image : 'bottle'}.webp`;
     if (still.getAttribute('src') !== source) still.src = source;
+    pourStill(look.level);
   }
 
   /**

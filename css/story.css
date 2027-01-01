@@ -54,10 +54,19 @@
   height: auto;
   transform: translateX(-50%);
 }
+/* The hours and the perfumes: as large as fits, without 3D only. */
+.word:not(.name) {
+  --size: min((100cqw - 1.2 * var(--edge)) / var(--ems), 74cqh);
+  top: calc(max(36cqh + 0.34 * var(--size), 64px + 0.7 * var(--size)) - 0.845 * var(--size));
+}
 @container (max-width: 900px) {
   .word {
     --size: calc((100cqw - 1.6 * var(--edge)) / var(--ems, 4.376));
     top: calc(12cqh - 0.095 * var(--size));
+  }
+  .word:not(.name) {
+    --size: min((100cqw - 1.2 * var(--edge)) / var(--ems), 42cqh);
+    top: calc(13cqh - 0.125 * var(--size));
   }
   .still {
     --unit: calc(min(70cqh, 108cqw) * 0.2407);

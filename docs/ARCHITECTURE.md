@@ -121,7 +121,7 @@ After updating, check the glass and liquid closely. `bottle.js` changes part of 
 
 ## Without 3D
 
-If a script fails to load, WebGL 2 is missing, or the graphics context is lost, `startFlatMode` takes over. It runs from scroll events, colours the page with CSS and swaps the still image for each perfume.
+If a script fails to load, WebGL 2 is missing, or the graphics context is lost, `startFlatMode` takes over. It runs from scroll events, colours the page with CSS, changes the giant word and swaps the still image for each perfume. During the story `pourStill` drains the bottle: it shows `bottle.webp` below the liquid level and `bottle-empty.webp` above it.
 
 To see it, block `vendor/three.js` in the Network panel of the browser's developer tools and reload.
 
